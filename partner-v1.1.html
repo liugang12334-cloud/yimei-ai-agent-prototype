@@ -331,6 +331,18 @@ i.fas,i.far{display:inline-block;font-style:normal}
   .me-hd{padding-top:26px}
   .tabbar{height:calc(64px + env(safe-area-inset-bottom));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
 }
+
+/* ===== 三端共享数据契约 · 状态与反馈组件 ===== */
+.med-sync{margin:10px 0 2px;padding:9px 11px;border-radius:12px;background:rgba(176,141,87,.10);
+  border:1px solid rgba(176,141,87,.24);display:flex;align-items:flex-start;gap:8px;
+  color:#6B5A43;font-size:11px;line-height:1.55}
+.med-sync i{color:#3F9C6B;font-size:12px;margin-top:1px}
+.med-sync b{color:#8A6A3C}
+.med-sync.warn{background:rgba(192,90,90,.08);border-color:rgba(192,90,90,.24);color:#9C5A55}
+.med-sync.warn i{color:#C05A5A}
+.med-plan{display:inline-block;margin:4px 0 0;padding:2px 7px;border-radius:8px;
+  background:#F1EDE7;color:#8A8178;font-size:10px}
+.med-dot{width:6px;height:6px;border-radius:50%;background:#3F9C6B;display:inline-block;margin-right:5px}
 </style></head><body>
 <div class="mini-page"><div class="phone">
 <div class="notch"></div>
@@ -365,7 +377,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
 
   <div class="quick">
     <a onclick="openOv('ovCode')"><span class="q-ico q1"><i class="fas fa-qrcode"></i></span><span>我的推广码</span></a>
-    <a onclick="openOv('ovScript')"><span class="q-ico q2"><i class="fas fa-comment-dots"></i></span><span>拓客话术</span></a>
+    <a onclick="openOv('ovScript')"><span class="q-ico q2"><i class="fas fa-comment-dots"></i></span><span>分享素材</span></a>
     <a onclick="openOv('ovWake')"><span class="q-ico q3"><i class="fas fa-bell-concierge"></i></span><span>沉睡激活</span></a>
     <a onclick="go('redeem')"><span class="q-ico q4"><i class="fas fa-gift"></i></span><span>积分兑换</span></a>
   </div>
@@ -374,7 +386,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
     <div class="sec-hd"><h3>今日数据 <em>TODAY</em></h3><a onclick="toast('数据每 30 分钟同步一次（演示）')">刷新 <i class="fas fa-rotate" style="font-size:8px"></i></a></div>
     <div class="kpi">
       <div class="kcell"><div class="kl">今日新增推荐</div><b>2<small>位</small></b><div class="kd"><span class="up">+1</span> 较昨日</div></div>
-      <div class="kcell"><div class="kl">今日到院</div><b>3<small>位</small></b><div class="kd">含新客 2 位</div></div>
+      <div class="kcell"><div class="kl">今日预约到院</div><b>3<small>位</small></b><div class="kd">含新客 2 位</div></div>
       <div class="kcell"><div class="kl">今日获得积分</div><b>1,200</b><div class="kd">到院 + 首单合计</div></div>
       <div class="kcell"><div class="kl">待激活客户</div><b>12<small>位</small></b><div class="kd">90 天未到院</div></div>
     </div>
@@ -403,17 +415,17 @@ i.fas,i.far{display:inline-block;font-style:normal}
       <div class="tm" onclick="openOv('ovCust')">
         <div class="tav">孙</div>
         <div class="tn"><b>孙女士 <span class="tag tag-warn">待跟进</span></b><div class="m">12-05 推荐 · 12-07 已到院</div></div>
-        <div class="tr"><b>¥8,820</b><span>成交额</span></div>
+        <div class="tr"><b>¥8,820</b><span>到院消费</span></div>
       </div>
       <div class="tm" onclick="openOv('ovCust')">
         <div class="tav g2">何</div>
         <div class="tn"><b>何女士 <span class="tag tag-ok">已成交</span></b><div class="m">11-28 推荐 · 成交 2 单</div></div>
-        <div class="tr"><b>¥16,400</b><span>成交额</span></div>
+        <div class="tr"><b>¥16,400</b><span>到院消费</span></div>
       </div>
       <div class="tm" onclick="openOv('ovCust')">
         <div class="tav g3">林</div>
         <div class="tn"><b>林女士 <span class="tag tag-gray">沉睡 128 天</span></b><div class="m">钻石会员 · 管家小雨</div></div>
-        <div class="tr"><b>¥86,000</b><span>成交额</span></div>
+        <div class="tr"><b>¥86,000</b><span>到院消费</span></div>
       </div>
     </div>
   </div>
@@ -441,7 +453,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
 
   <div class="sec">
     <div class="note"><i class="fas fa-shield-halved"></i>
-      <div>积分按被推荐人真实到院与消费发放，仅计算你直接推荐的客户。积分不可提现、不可转让、不具现金价值，仅可兑换本院指定项目与权益。</div>
+      <div>积分按被推荐人真实到院与消费发放，仅计算你直接推荐的客户；展示的消费金额仅用于积分计算，不代表你的收益。积分不可提现、不可转让、不具现金价值，仅可兑换本院指定项目与权益。</div>
     </div>
   </div>
 
@@ -514,7 +526,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
     <div class="mlist">
       <div class="mrow" onclick="openOv('ovScript')">
         <span class="mi mi-a"><i class="fas fa-comment-dots"></i></span>
-        <span class="mt">AI 拓客话术库</span><span class="ms">24 套</span><i class="fas fa-chevron-right ar"></i>
+        <span class="mt">AI 分享素材库</span><span class="ms">24 套</span><i class="fas fa-chevron-right ar"></i>
       </div>
       <div class="mrow" onclick="openOv('ovWake')">
         <span class="mi mi-b"><i class="fas fa-bell-concierge"></i></span>
@@ -690,7 +702,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
           <div class="m">面部护理 · 单次 · 约 45 分钟</div>
           <div class="rd-pt"><em>800<small>积分</small></em><s>原价 ¥380</s></div>
         </div>
-        <div class="rd-act"><button class="btn btn-gold" onclick="toast('已提交兑换申请，可在「积分明细」查看')">兑换</button></div>
+        <div class="rd-act"><button class="btn btn-gold" onclick="MED.redeem(this)">兑换</button></div>
       </div>
       <div class="rd">
         <span class="rd-ico r2"><i class="fas fa-wand-magic-sparkles"></i></span>
@@ -699,7 +711,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
           <div class="m">面部护理 · 单次 · 需医师面诊评估</div>
           <div class="rd-pt"><em>2,400<small>积分</small></em><s>原价 ¥1,280</s></div>
         </div>
-        <div class="rd-act"><button class="btn btn-gold" onclick="toast('已提交兑换申请，可在「积分明细」查看')">兑换</button></div>
+        <div class="rd-act"><button class="btn btn-gold" onclick="MED.redeem(this)">兑换</button></div>
       </div>
       <div class="rd">
         <span class="rd-ico r3"><i class="fas fa-hand-holding-medical"></i></span>
@@ -708,7 +720,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
           <div class="m">术后修复 · 单次 · 含冷敷与修护面膜</div>
           <div class="rd-pt"><em>1,200<small>积分</small></em><s>原价 ¥580</s></div>
         </div>
-        <div class="rd-act"><button class="btn btn-gold" onclick="toast('已提交兑换申请，可在「积分明细」查看')">兑换</button></div>
+        <div class="rd-act"><button class="btn btn-gold" onclick="MED.redeem(this)">兑换</button></div>
       </div>
       <div class="rd">
         <span class="rd-ico r4"><i class="fas fa-gift"></i></span>
@@ -717,7 +729,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
           <div class="m">品牌礼遇 · 到店自提 · 数量有限</div>
           <div class="rd-pt"><em>600<small>积分</small></em><s>原价 ¥299</s></div>
         </div>
-        <div class="rd-act"><button class="btn btn-gold" onclick="toast('已提交兑换申请，可在「积分明细」查看')">兑换</button></div>
+        <div class="rd-act"><button class="btn btn-gold" onclick="MED.redeem(this)">兑换</button></div>
       </div>
     </div>
   </div>
@@ -871,9 +883,9 @@ i.fas,i.far{display:inline-block;font-style:normal}
   </div>
 </div>
 
-<!-- ================= 二级页：拓客话术 ================= -->
+<!-- ================= 二级页：分享素材 ================= -->
 <div class="ov" id="ovScript">
-  <div class="ov-hd"><span class="bk" onclick="closeOv('ovScript')"><i class="fas fa-chevron-left"></i></span><b>拓客话术库</b></div>
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovScript')"><i class="fas fa-chevron-left"></i></span><b>分享素材库</b></div>
   <div class="ov-body">
     <div class="pick-row" style="margin-bottom:14px">
       <button class="pick on" onclick="pickOne(this)">首次触达</button>
@@ -976,27 +988,27 @@ i.fas,i.far{display:inline-block;font-style:normal}
       <div class="tm">
         <div class="tav">孙</div>
         <div class="tn"><b>孙女士 <span class="tag tag-warn">待跟进</span></b><div class="m">12-05 推荐 · 12-07 已到院</div></div>
-        <div class="tr"><b>¥8,820</b><span>成交额</span></div>
+        <div class="tr"><b>¥8,820</b><span>到院消费</span></div>
       </div>
       <div class="tm">
         <div class="tav g2">林</div>
         <div class="tn"><b>林女士 <span class="tag tag-gray">沉睡 128 天</span></b><div class="m">钻石会员 · 管家小雨</div></div>
-        <div class="tr"><b>¥86,000</b><span>成交额</span></div>
+        <div class="tr"><b>¥86,000</b><span>到院消费</span></div>
       </div>
       <div class="tm">
         <div class="tav g3">何</div>
         <div class="tn"><b>何女士 <span class="tag tag-ok">已成交</span></b><div class="m">11-28 推荐 · 成交 2 单</div></div>
-        <div class="tr"><b>¥16,400</b><span>成交额</span></div>
+        <div class="tr"><b>¥16,400</b><span>到院消费</span></div>
       </div>
       <div class="tm">
         <div class="tav g2">周</div>
         <div class="tn"><b>周女士 <span class="tag tag-gray">沉睡 96 天</span></b><div class="m">铂金会员 · 上次项目 水光</div></div>
-        <div class="tr"><b>¥32,000</b><span>成交额</span></div>
+        <div class="tr"><b>¥32,000</b><span>到院消费</span></div>
       </div>
       <div class="tm">
         <div class="tav">吴</div>
         <div class="tn"><b>吴女士 <span class="tag tag-warn">待跟进</span></b><div class="m">12-06 推荐 · 尚未到院</div></div>
-        <div class="tr"><b>—</b><span>成交额</span></div>
+        <div class="tr"><b>—</b><span>到院消费</span></div>
       </div>
     </div>
     <div class="note" style="margin-top:14px"><i class="fas fa-circle-info"></i>
@@ -1207,6 +1219,123 @@ i.fas,i.far{display:inline-block;font-style:normal}
       if(app)setTimeout(function(){if(!document.querySelector('.ov.show'))app.classList.remove('ov-open')},320);
     }
   });
+})();
+</script>
+
+<script>
+/* ===== 三端共享数据契约（localStorage）=====
+   会员端 / 合伙人端 / PC 后台读写同一组 med* 键；不新增端间跳转。 */
+(function(){
+  var KEYS={member:'medMember',levels:'medMemberLevels',rights:'medRightsItems',
+    log:'medRightsLog',proj:'medProject',prep:'medButlerPrepareV2',
+    intake:'medButlerIntakeV2',consult:'medButlerConsultV2',pts:'medPartnerPoints'};
+  function read(k,fb){try{var v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:fb}catch(e){return fb}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+  function append(k,row){var a=read(k,[]);a.unshift(row);return save(k,a)}
+  function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function mask(n){var s=String(n||'');return s.length>1?s.charAt(0)+'**':s}
+  function stamp(){var d=new Date(),p=function(n){return (n<10?'0':'')+n};
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+  function bar(text,warn){
+    var btl=document.getElementById('btlApp');
+    var host=(btl&&btl.classList.contains('on'))
+      ? document.querySelector('#btlApp .view.active .bhd')
+      : (document.querySelector('.view.active .home-hd')||document.querySelector('.view.active .ph-hd'));
+    if(!host)return;
+    var old=document.getElementById('medSync');if(old)old.remove();
+    var d=document.createElement('div');d.id='medSync';
+    d.className='med-sync'+(warn?' warn':'');
+    d.innerHTML='<i class="fas '+(warn?'fa-triangle-exclamation':'fa-circle-check')+'"></i><span>'+text+'</span>';
+    host.parentNode.insertBefore(d,host.nextSibling);
+  }
+  window.MED={keys:KEYS,read:read,save:save,append:append,esc:E,mask:mask,stamp:stamp,
+    today:function(){return stamp().slice(0,10)},bar:bar,
+    member:function(code){
+      var a=read(KEYS.member,[]);
+      return a.filter(function(m){return m.code===code})[0]||
+        {code:code||'M2026001',name:'林晚晴',phone:'138****8001',level:'钻石',remain:18,spend:286400,butler:'李管家'};
+    },
+    points:function(){
+      var o=null;try{o=JSON.parse(localStorage.getItem(KEYS.pts))}catch(e){}
+      if(!o||typeof o.balance!=='number'){
+        o={balance:8640,rows:[{id:'PT-20261209-01',dt:'12-09 09:12',ev:'推荐到院',pts:500,st:'issued',partner:'P2026008'}]};
+        save(KEYS.pts,o);
+      }
+      return o;
+    },
+    setPoints:function(o){return save(KEYS.pts,o)},
+    toast:function(m){if(window.toast)window.toast(m)}
+  };
+})();
+</script>
+
+<script>
+/* ===== 合伙人端：仅本人一级直推 / 积分礼遇视图 ===== */
+(function(){
+  var PID='P2026008';
+  function fmt(n){return Number(n||0).toLocaleString()}
+  function init(){
+    var me={id:PID,name:'陈哲'};
+    var o=MED.points();
+    var logs=MED.read(MED.keys.log,[]).filter(function(r){return r.partner===PID});
+    MED.bar('<b>合伙人视图</b> · '+MED.esc(me.name)+' · '+MED.esc(PID)+
+      '：仅本人一级直推客户；客户姓名脱敏，健康 / 美学档案不开放；积分不可提现。');
+
+    var homeB=document.querySelectorAll('.view[data-view="home"] .mc-stats b');
+    if(homeB.length>=3){homeB[0].textContent=fmt(o.balance);homeB[1].textContent=String(logs.length||12)}
+    var reb=document.querySelectorAll('.view[data-view="redeem"] .rgrid .rcell b');
+    if(reb.length>=3){reb[0].textContent=fmt(o.balance);reb[1].textContent=String(logs.length||6)}
+
+    /* 推荐客户：来自 PC 会员台账（合伙人推荐来源），姓名脱敏，不展示健康 / 美学档案 */
+    var members=MED.read(MED.keys.member,[]).filter(function(m){return m.source==='合伙人推荐'}).slice(0,3);
+    var rows=document.querySelectorAll('.view[data-view="home"] .tm');
+    rows.forEach(function(r,i){
+      var m=members[i];if(!m)return;
+      var av=r.querySelector('.tav');if(av)av.textContent=MED.mask(m.name).charAt(0);
+      var b=r.querySelector('.tn b');if(b)b.textContent=MED.mask(m.name)+' · '+MED.esc(m.level||'会员');
+      var tr=r.querySelector('.tr b');if(tr)tr.textContent='—';
+    });
+
+    /* 兑换记录：来自 PC 权益使用明细（按合伙人编号过滤） */
+    var feed=document.querySelector('.view[data-view="earn"] .log')||
+      document.querySelector('#ovSettle .log');
+    if(feed&&logs.length){
+      feed.innerHTML=logs.map(function(r){
+        return '<div class="log-i done"><div class="lt">'+MED.esc(String(r.time||'').slice(0,10))+'</div>'+
+          '<div class="lb">'+MED.esc(r.item||'积分兑换')+' <span class="tag tag-ok">已兑换</span></div>'+
+          '<div class="lm">扣除 '+fmt(r.value)+' 积分 · 仅兑本院权益，不可折现</div></div>';
+      }).join('');
+    }
+  }
+
+  /* 积分兑换：余额校验 → 扣减 → 写入 PC 权益台账，异常有明确反馈 */
+  window.MED.redeem=function(btn){
+    var rd=btn&&btn.closest?btn.closest('.rd'):null;
+    if(!rd){MED.toast('未找到兑换项目，请刷新页面');return}
+    var name=rd.querySelector('b')?rd.querySelector('b').textContent.trim():'';
+    var em=rd.querySelector('.rd-pt em');
+    var cost=Number(em?em.textContent.replace(/[^0-9]/g,''):0);
+    if(!name||!cost){MED.toast('兑换项配置异常，请联系管理员');return}
+    var o=MED.points();
+    if(Number(o.balance)<cost){
+      MED.toast('积分不足：当前可用 '+fmt(o.balance)+'，本项需 '+fmt(cost)+'，请优先兑换低分项');return;
+    }
+    o.balance=Number(o.balance)-cost;
+    o.rows.unshift({id:'PT-'+Date.now(),dt:MED.stamp().slice(-11),ev:'积分兑换 · '+name,
+      pts:-cost,st:'redeemed',partner:PID});
+    if(!MED.setPoints(o)){MED.toast('兑换失败：本地存储不可用，请联系管理员');return}
+    var ok=MED.append(MED.keys.log,{
+      id:'QY-'+Date.now(),code:PID,member:MED.mask('陈哲'),level:'合伙人',type:'积分兑换',
+      item:name,value:cost,time:MED.stamp(),store:'南山旗舰店',staff:'合伙人自兑',
+      status:'待到院',order:'',remark:'单层推荐积分兑换 · 不可折现 / 不可转让',partner:PID
+    });
+    MED.toast(ok
+      ? '兑换成功：'+name+' · 已扣 '+fmt(cost)+' 积分，并同步至 PC 权益台账'
+      : '兑换成功但台账同步失败，请截图联系管理员');
+    init();
+  };
+  setTimeout(init,320);
 })();
 </script>
 </body></html>

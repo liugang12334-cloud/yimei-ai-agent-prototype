@@ -510,6 +510,18 @@ i.fas,i.far{display:inline-block;font-style:normal}
   .btabbar{height:calc(62px + env(safe-area-inset-bottom));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
   #btlApp .view{bottom:calc(62px + env(safe-area-inset-bottom))}
 }
+
+/* ===== 三端共享数据契约 · 状态与反馈组件 ===== */
+.med-sync{margin:10px 0 2px;padding:9px 11px;border-radius:12px;background:rgba(176,141,87,.10);
+  border:1px solid rgba(176,141,87,.24);display:flex;align-items:flex-start;gap:8px;
+  color:#6B5A43;font-size:11px;line-height:1.55}
+.med-sync i{color:#3F9C6B;font-size:12px;margin-top:1px}
+.med-sync b{color:#8A6A3C}
+.med-sync.warn{background:rgba(192,90,90,.08);border-color:rgba(192,90,90,.24);color:#9C5A55}
+.med-sync.warn i{color:#C05A5A}
+.med-plan{display:inline-block;margin:4px 0 0;padding:2px 7px;border-radius:8px;
+  background:#F1EDE7;color:#8A8178;font-size:10px}
+.med-dot{width:6px;height:6px;border-radius:50%;background:#3F9C6B;display:inline-block;margin-right:5px}
 </style></head><body>
 <div class="mini-page"><div class="phone">
 <div class="notch"></div>
@@ -1137,7 +1149,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
       <select class="ipt"><option>李管家（默认）</option><option>阿宁</option><option>思琪</option></select>
     </div>
     <div class="fld"><label>备注诉求</label><textarea class="ipt" placeholder="如：希望安排安静时段 / 术后需冰敷"></textarea></div>
-    <button class="btn btn-dark btn-block" onclick="toast('预约已提交，管家与医师已收到通知');closeOv('ovBook')">提交预约</button>
+    <button class="btn btn-dark btn-block" onclick="MED.book()">提交预约</button>
     <p class="tiny" style="color:var(--ink3);margin:12px 0 0;line-height:1.7;text-align:center">提交后可在「我的预约」改期或取消<br>到院前 24 小时会收到提醒</p>
   </div>
 </div>
@@ -1400,19 +1412,19 @@ i.fas,i.far{display:inline-block;font-style:normal}
     </div>
 
     <div class="bkpi">
-      <div class="k" onclick="btlGo('appt')"><em><i class="fas fa-chevron-right"></i></em><b>2<small>人</small></b><span>今日到院 · 已准备 1</span></div>
+      <div class="k" onclick="btlGo('appt')"><em><i class="fas fa-chevron-right"></i></em><b>2<small>人</small></b><span>今日预约到院 · 已准备 1</span></div>
       <div class="k warn" onclick="btlGo('consult')"><em><i class="fas fa-chevron-right"></i></em><b>1<small>场</small></b><span>待面诊 · 今日共 2 场</span></div>
       <div class="k warn" onclick="openOv('ovIntent')"><em><i class="fas fa-chevron-right"></i></em><b>1<small>人</small></b><span>跟进到期 · 最久逾期 1 天</span></div>
       <div class="k danger" onclick="btlGo('consult')"><em><i class="fas fa-chevron-right"></i></em><b>1<small>条</small></b><span>异常待处理 · 顾先生</span></div>
     </div>
 
     <div class="sec">
-      <div class="sec-hd"><h3>今日到院</h3><a onclick="btlGo('appt')">全部 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+      <div class="sec-hd"><h3>今日预约到院</h3><a onclick="btlGo('appt')">全部 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
       <div class="card" style="overflow:hidden">
         <div class="brow" onclick="openOv('ovApptDetail')">
           <div class="tm"><b>14:30</b><span class="ok">已准备</span></div>
           <div class="bi"><b>林晚晴 <span class="tag tag-dark">钻石</span></b>
-            <div class="m">水光补水 · 40min · 李医生<br>预约管家 李管家 · 来源 会员转介</div></div>
+            <div class="m">水光补水 · 40min · 李医生<br>预约管家 李管家 · 来源 老客转介</div></div>
           <i class="fas fa-chevron-right ar"></i>
         </div>
         <div class="brow" onclick="openOv('ovApptDetail')">
@@ -1483,7 +1495,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
       <div class="card bcard">
         <div class="bcard-hd"><span class="tag tag-gold">14:30-15:30</span><b>林晚晴</b><span class="st" style="color:#3F9C6B">已准备</span></div>
         <div class="bcard-bd">
-          <div class="dt-row"><span>项目</span><b>水光补水 · 40min</b></div>
+          <div class="dt-row"><span>项目</span><b>水光补水 · 40min</b></div><div class="dt-row"><span>会员类型</span><b>钻石</b></div>
           <div class="dt-row"><span>预约医师</span><b>李医生</b></div>
           <div class="dt-row"><span>预约管家</span><b>李管家</b></div>
           <div class="dt-row" style="border-bottom:0"><span>准备项</span><b>资料齐 · 术前照齐 · 微信已加</b></div>
@@ -1497,7 +1509,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
       <div class="card bcard">
         <div class="bcard-hd"><span class="tag tag-gold">16:00-17:00</span><b>陈志远</b><span class="st" style="color:#C08238">准备中</span></div>
         <div class="bcard-bd">
-          <div class="dt-row"><span>项目</span><b>热玛吉 FLX 面部 · 60min</b></div>
+          <div class="dt-row"><span>项目</span><b>热玛吉 FLX 面部 · 60min</b></div><div class="dt-row"><span>会员类型</span><b>铂金</b></div>
           <div class="dt-row"><span>预约医师</span><b>徐总监</b></div>
           <div class="dt-row"><span>预约管家</span><b>李管家</b></div>
           <div class="dt-row" style="border-bottom:0"><span>待补</span><b style="color:#C08238">微信未添加 · 术前照未采集</b></div>
@@ -1511,7 +1523,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
       <div class="card bcard">
         <div class="bcard-hd"><span class="tag tag-gray">明日 10:00</span><b>周敏</b><span class="st" style="color:#8C847C">待确认</span></div>
         <div class="bcard-bd">
-          <div class="dt-row"><span>项目</span><b>超声炮 · 全脸 · 50min</b></div>
+          <div class="dt-row"><span>项目</span><b>超声炮 · 全脸 · 50min</b></div><div class="dt-row"><span>会员类型</span><b>铂金</b></div>
           <div class="dt-row"><span>预约医师</span><b>周总监</b></div>
           <div class="dt-row" style="border-bottom:0"><span>客户状态</span><b>意向跟进中 · 12-08 已回访</b></div>
         </div>
@@ -1719,7 +1731,7 @@ i.fas,i.far{display:inline-block;font-style:normal}
         </div>
         <div class="fld"><label>就诊时间</label><input class="ipt" id="ikTime" type="datetime-local"></div>
         <div class="fld"><label>客户来源</label>
-          <select class="ipt" id="ikSrc"><option>小红书</option><option>会员转介</option><option>自然到店</option><option>老客复购</option><option>异业合作</option></select></div>
+          <select class="ipt" id="ikSrc"><option>合伙人直推</option><option>老客转介</option><option>抖音留资</option><option>公众号</option><option>小红书</option></select></div>
         <div class="fld"><label>病历号</label><input class="ipt" id="ikNo" placeholder="提交后自动生成" readonly style="background:#F7F4EF;color:#8A8178"></div>
       </div>
 
@@ -2305,6 +2317,191 @@ i.fas,i.far{display:inline-block;font-style:normal}
       },320);
     }
   });
+})();
+</script>
+
+<script>
+/* ===== 三端共享数据契约（localStorage）=====
+   会员端 / 合伙人端 / PC 后台读写同一组 med* 键；不新增端间跳转。 */
+(function(){
+  var KEYS={member:'medMember',levels:'medMemberLevels',rights:'medRightsItems',
+    log:'medRightsLog',proj:'medProject',prep:'medButlerPrepareV2',
+    intake:'medButlerIntakeV2',consult:'medButlerConsultV2',pts:'medPartnerPoints',dict:'medDict',profile:'medProfiles'};
+  function read(k,fb){try{var v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:fb}catch(e){return fb}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+  function append(k,row){var a=read(k,[]);a.unshift(row);return save(k,a)}
+  function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function mask(n){var s=String(n||'');return s.length>1?s.charAt(0)+'**':s}
+  function stamp(){var d=new Date(),p=function(n){return (n<10?'0':'')+n};
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())}
+  function bar(text,warn){
+    var btl=document.getElementById('btlApp');
+    var host=(btl&&btl.classList.contains('on'))
+      ? document.querySelector('#btlApp .view.active .bhd')
+      : (document.querySelector('.view.active .home-hd')||document.querySelector('.view.active .ph-hd'));
+    if(!host)return;
+    var old=document.getElementById('medSync');if(old)old.remove();
+    var d=document.createElement('div');d.id='medSync';
+    d.className='med-sync'+(warn?' warn':'');
+    d.innerHTML='<i class="fas '+(warn?'fa-triangle-exclamation':'fa-circle-check')+'"></i><span>'+text+'</span>';
+    host.parentNode.insertBefore(d,host.nextSibling);
+  }
+  window.MED={keys:KEYS,read:read,save:save,append:append,esc:E,mask:mask,stamp:stamp,
+    today:function(){return stamp().slice(0,10)},bar:bar,
+    dict:function(k){
+      var o=null;try{o=JSON.parse(localStorage.getItem(KEYS.dict))}catch(e){}
+      var d={source:['合伙人直推','老客转介','抖音留资','公众号','小红书'],memberType:['铂金','钻石','黑钻']};
+      return (o&&Array.isArray(o[k])&&o[k].length)?o[k]:d[k];
+    },
+    member:function(code){
+      var a=read(KEYS.member,[]);
+      return a.filter(function(m){return m.code===code})[0]||
+        {code:code||'M2026001',name:'林晚晴',phone:'138****8001',level:'钻石',remain:18,spend:286400,butler:'李管家'};
+    },
+    points:function(){
+      var o=null;try{o=JSON.parse(localStorage.getItem(KEYS.pts))}catch(e){}
+      if(!o||typeof o.balance!=='number'){
+        o={balance:8640,rows:[{id:'PT-20261209-01',dt:'12-09 09:12',ev:'推荐到院',pts:500,st:'issued',partner:'P2026008'}]};
+        save(KEYS.pts,o);
+      }
+      return o;
+    },
+    setPoints:function(o){return save(KEYS.pts,o)},
+    codeByName:function(n){n=String(n||'').trim();if(/^M\d{7}$/.test(n))return n;
+      var map={'林晚晴':'M2026001','林女士':'M2026001','陈牧之':'M2026002','陈先生':'M2026002','苏念':'M2026003','周予安':'M2026004','沈知行':'M2026005','顾清禾':'M2026006','王女士':'M2026007'};
+      return map[n]||''},
+    profile:function(code){
+      var o=null;try{o=JSON.parse(localStorage.getItem(KEYS.profile))}catch(e){}
+      if(!o||typeof o!=='object')o={};
+      code=String(code||'M2026001');
+      if(!o[code])o[code]={gender:'',solar:'',lunar:'',anniv:'',source:'',health:[],aesthetic:[],prefer:[],family:[],privacy:[]};
+      return o
+    },
+    profileSync:function(rec){
+      var code=rec.code||MED.codeByName(rec['客户'])||'M2026001';
+      var o=MED.profile(code),p=o[code],patch={},now=MED.today();
+      function put(arr,k,v){if(v&&String(v).trim()&&String(v).trim()!=='无'){
+        var hit=arr.filter(function(x){return x[0]===k})[0];if(hit)hit[1]=String(v).trim();else arr.push([k,String(v).trim()])}};
+      if(!Array.isArray(p.health))p.health=[];if(!Array.isArray(p.aesthetic))p.aesthetic=[];if(!Array.isArray(p.privacy))p.privacy=[];
+      put(p.health,'过敏史',rec['过敏史']);put(p.health,'既往医美史',rec['既往医美史']);put(p.health,'长期用药',rec['用药情况']);
+      put(p.aesthetic,'变美诉求',rec['主诉']);put(p.aesthetic,'面部评估',rec['诊断']);
+      put(p.aesthetic,'主诊医师',rec['医师签字']);
+      if(rec['性别'])p.gender=rec['性别'];
+      p.lastIntake=now;p.updatedAt=now;
+      return save(KEYS.profile,o)
+    },
+    toast:function(m){if(window.toast)window.toast(m)}
+  };
+})();
+</script>
+
+<script>
+/* ===== 会员端：会员本人视图 / 管家员工视图（权限最小化） ===== */
+(function(){
+  function val(id){var e=document.getElementById(id);return e?String(e.value||'').trim():''}
+  function pickIn(ov,n){
+    var a=ov.querySelectorAll('.pick.on');return a[n]?a[n].textContent.trim():'';
+  }
+  function init(){
+    var srcSel=document.getElementById('ikSrc');
+    if(srcSel){
+      var cur=srcSel.value,opts=MED.dict('source');
+      srcSel.innerHTML=opts.map(function(x){return '<option>'+MED.esc(x)+'</option>'}).join('');
+      if(opts.indexOf(cur)>=0)srcSel.value=cur;
+    }
+    var btl=document.getElementById('btlApp');
+    if(btl&&btl.classList.contains('on')){
+      MED.bar('<b>员工视图 · 管家</b>：仅可查看本人负责客户的预约 / 初诊 / 回访台账；会员等级、权益配置与合伙人积分不在本端开放。');
+      return;
+    }
+    var me=MED.member('M2026001');
+    var logs=MED.read(MED.keys.log,[]).filter(function(r){return r.code===me.code});
+    var prep=MED.read(MED.keys.prep,[]).filter(function(r){return r['客户']===me.name});
+    var synced=logs.length+prep.length;
+    MED.bar('<b>会员本人视图</b> · '+MED.esc(me.name)+' · '+MED.esc(me.code)+
+      '：仅展示本人档案与权益；已连接 PC 管家台账 ' + synced + ' 条。');
+
+    /* 会员卡剩余次数 / 最近预约：来自 PC 会员与预约台账 */
+    var stats=document.querySelectorAll('.mc-stats b');
+    if(stats.length>=3)stats[2].textContent=me.remain||0;
+    if(prep.length){
+      var ap=document.querySelector('.view[data-view="home"] .appt-main b');
+      if(ap)ap.textContent=prep[0]['意向项目']||ap.textContent;
+      var tm=document.querySelector('.view[data-view="home"] .appt-main .m span');
+      if(tm)tm.textContent=prep[0]['到院时间']||tm.textContent;
+    }
+
+    /* 推荐项目：来自 PC 医美项目管理 */
+    var projs=MED.read(MED.keys.proj,[]).filter(function(p){return p.status!=='停用'}).slice(0,4);
+    var cards=document.querySelectorAll('.view[data-view="home"] .hscroll .pcard');
+    cards.forEach(function(c,i){
+      var p=projs[i];if(!p)return;
+      var b=c.querySelector('.pinfo b');if(b)b.textContent=p.name||b.textContent;
+      var em=c.querySelector('.price em');if(em)em.textContent='¥'+Number(p.mprice||p.price||0).toLocaleString();
+      var s=c.querySelector('.price s');if(s)s.textContent='¥'+Number(p.price||0).toLocaleString();
+    });
+
+    /* 权益使用记录：来自 PC 权益使用明细，按会员编号过滤 */
+    var feed=document.querySelector('.view[data-view="rights"] .log');
+    if(feed&&logs.length){
+      feed.innerHTML=logs.map(function(r){
+        return '<div class="log-i '+(r.status==='已核销'?'done':'')+'">'+
+          '<div class="lt">'+MED.esc(String(r.time||'').slice(0,10))+'</div>'+
+          '<div class="lb">'+MED.esc(r.type||'权益')+' · '+MED.esc(r.item||'')+
+          ' <span class="tag '+(r.status==='已核销'?'tag-ok':'tag-warn')+'">'+MED.esc(r.status||'待核销')+'</span></div>'+
+          '<div class="lm">'+MED.esc(r.store||'—')+' · 权益价值 ¥'+Number(r.value||0).toLocaleString()+'</div></div>';
+      }).join('');
+    }
+  }
+
+  /* 在线预约：写入 PC 预约台账，失败时明确反馈 */
+  window.MED.book=function(){
+    var ov=document.getElementById('ovBook');
+    if(!ov)return;
+    var proj=pickIn(ov,0),time=pickIn(ov,1);
+    var dt=ov.querySelector('input[type="date"]'),date=dt?dt.value:'';
+    var sels=ov.querySelectorAll('select');
+    var doctor=sels[0]?sels[0].value:'',butler=sels[1]?sels[1].value:'';
+    var ta=ov.querySelector('textarea'),remark=ta?ta.value.trim():'';
+    if(!proj||!date||!time){MED.toast('请完整选择预约项目、日期与时段');return}
+    if(date<MED.today()){MED.toast('预约日期不能早于今天，请重新选择');return}
+    var me=MED.member('M2026001');
+    var ok=MED.append(MED.keys.prep,{
+      id:'B-'+Date.now(),'客户':me.name,'预约管家':butler.replace('（默认）',''),
+      '预约医师':doctor.indexOf('不指定')>=0?'待安排':doctor.replace(/ ·.*/,''),'到院时间':date+' '+time,'客户来源':'小程序','会员类型':me.level,
+      '意向项目':proj,'预估客单':'','核对状态':'待核对','触达确认':'待确认',
+      '准备状态':'待准备','备注':remark,'会员编号':me.code,'创建来源':'C端小程序'
+    });
+    MED.toast(ok?'预约已提交并同步至 PC 管家台账':'预约已提交，但本地同步失败：请检查浏览器存储权限');
+    if(ok){init();if(window.closeOv)closeOv('ovBook')}
+  };
+
+  /* 初诊提交：保留原 4 步校验，追加写入 PC 初诊台账 */
+  var base=window.submitIntake;
+  if(typeof base==='function'){
+    window.submitIntake=function(){
+      var sn={
+        '客户':val('ikName'),'登记日期':MED.today(),'客户来源':val('ikSrc'),
+        '过敏史':val('ikAllergy'),'主诉':val('ikMain'),'诊断':val('ikDx'),
+        '医师签字':val('ikDoc'),'就诊时间':val('ikTime'),'性别':val('ikSex'),
+        '年龄':val('ikAge'),'病历号':val('ikNo')
+      };
+      var agree=document.getElementById('ikAgree');
+      var valid=sn['客户']&&sn['主诉']&&sn['过敏史']&&agree&&agree.classList.contains('on');
+      base();
+      if(!valid)return;
+      sn.code=MED.codeByName(sn['客户'])||MED.member('M2026001').code;
+      var ok=MED.append(MED.keys.intake,Object.assign({id:'I-'+Date.now()},sn,{'会员编号':sn.code,'创建来源':'C端小程序'}));
+      var ps=MED.profileSync(sn);
+      setTimeout(function(){MED.toast(ok?(ps?'初诊已同步至 PC 台账与会员全景档案':'初诊已同步至 PC 台账，但档案回写失败'):'初诊已提交，但同步失败：请检查浏览器存储权限');},360);
+    };
+  }
+  /* 会员 / 管家角色切换后重绘权限提示 */
+  var bl=window.butlerLogin,lb=window.logoutBtl;
+  if(typeof bl==='function')window.butlerLogin=function(){var r=bl.apply(this,arguments);setTimeout(init,60);return r};
+  if(typeof lb==='function')window.logoutBtl=function(){var r=lb.apply(this,arguments);setTimeout(init,60);return r};
+  setTimeout(init,320);
 })();
 </script>
 </body></html>
