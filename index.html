@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>会员制医美 AI 智能体 · 三端演示原型</title>
+<style>
+  :root{
+    --bg:#F8F6F3; --card:#FFFFFF; --ink:#221D18; --ink2:#6B625A;
+    --gold:#B08D57; --gold-d:#96733F; --line:#E8E1D7;
+    --dark1:#3B332B; --dark2:#221D18;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    min-height:100vh; padding:48px 20px 64px;
+    background-image:radial-gradient(circle at 12% 0%,rgba(176,141,87,.10),transparent 42%),
+                     radial-gradient(circle at 88% 8%,rgba(59,51,43,.06),transparent 38%);
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:12px;letter-spacing:.14em;color:var(--gold-d);
+    background:rgba(176,141,87,.10);border:1px solid rgba(176,141,87,.28);
+    padding:6px 13px;border-radius:99px;margin-bottom:22px;
+  }
+  .eyebrow i{width:5px;height:5px;border-radius:50%;background:var(--gold);display:block}
+  h1{
+    font-size:clamp(26px,4vw,38px);line-height:1.28;margin:0 0 14px;
+    font-weight:600;letter-spacing:-.01em;
+  }
+  h1 em{font-style:normal;color:var(--gold-d)}
+  .sub{color:var(--ink2);font-size:15px;line-height:1.75;margin:0 0 40px;max-width:640px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{
+    display:flex;flex-direction:column;text-decoration:none;color:inherit;
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:26px 24px 22px;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+    box-shadow:0 1px 2px rgba(34,29,24,.03);
+  }
+  .card:hover{transform:translateY(-4px);border-color:rgba(176,141,87,.45);box-shadow:0 14px 34px -12px rgba(34,29,24,.16)}
+  .ico{
+    width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(140deg,var(--dark1),var(--dark2));margin-bottom:18px;
+  }
+  .ico svg{width:22px;height:22px;stroke:#EBDCC4;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .card h2{font-size:18px;margin:0 0 8px;font-weight:600;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--ink2);font-size:13px;line-height:1.7;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 18px}
+  .tags span{
+    font-size:11px;color:var(--gold-d);background:rgba(176,141,87,.09);
+    border:1px solid rgba(176,141,87,.22);padding:3px 9px;border-radius:99px;
+  }
+  .go{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:13px;font-weight:500;color:var(--gold-d);
+    border-top:1px solid var(--line);padding-top:14px;
+  }
+  .go svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s}
+  .card:hover .go svg{transform:translateX(4px)}
+  footer{
+    margin-top:46px;padding-top:22px;border-top:1px solid var(--line);
+    display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;
+    font-size:12px;color:#9A9188;line-height:1.7;
+  }
+  footer b{color:var(--ink2);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow"><i></i>DEMO PROTOTYPE · V1.0</div>
+  <h1>会员制医美 <em>AI 智能体</em><br>三端交互演示原型</h1>
+  <p class="sub">PC 管理后台、C 端会员小程序、合伙人小程序三端独立运行，均为单文件静态页面，无需后端即可完整浏览与操作演示。</p>
+
+  <div class="grid">
+    <a class="card" href="pc-admin.html">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+      <h2>PC 端后台</h2>
+      <p>经营总览、管家工作台、客户与会员管理、服务管理、合伙人、财务、库存、售后、系统与日志管理，共 11 组 67 项功能。</p>
+      <div class="tags"><span>账密登录</span><span>多级菜单</span><span>桌面端</span></div>
+      <div class="go">进入后台 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    </a>
+
+    <a class="card" href="c-member.html">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></div>
+      <h2>C 端客户</h2>
+      <p>会员端首页、会员权益、AI 小美、订单与我的五大入口；内置手机号验证码登录，并支持管家账号登录后使用移动端工作台。</p>
+      <div class="tags"><span>会员登录</span><span>管家移动端</span><span>小程序样式</span></div>
+      <div class="go">打开小程序 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    </a>
+
+    <a class="card" href="partner-v1.1.html">
+      <div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 19.5c0-3.4 2.8-5.6 6.2-5.6s6.2 2.2 6.2 5.6"/><path d="M17 8.5h4M19 6.5v4"/></svg></div>
+      <h2>合伙人端 V1.1</h2>
+      <p>合规改造版本：单层推荐、积分礼遇，首页 / 推广 / 积分 / 兑换 / 我的五大入口，已按分销合规要求收敛表述。</p>
+      <div class="tags"><span>单层推荐</span><span>积分制</span><span>合规版</span></div>
+      <div class="go">打开小程序 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    </a>
+  </div>
+
+  <footer>
+    <div><b>演示说明</b>　页面数据为演示样例，操作结果仅保存在浏览器本地，刷新或清空缓存后恢复初始状态。</div>
+    <div><b>PC 端演示账号</b>　admin / 123456</div>
+  </footer>
+</div>
+</body>
+</html>

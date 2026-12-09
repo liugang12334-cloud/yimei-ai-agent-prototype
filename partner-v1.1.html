@@ -1,0 +1,1212 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>医美合伙人小程序 · 合伙人端 V1.1</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+  --ink:#1D1A17;--ink2:#7A7169;--ink3:#A9A199;
+  --line:#EFEAE3;--line2:#F5F1EB;--bg:#F8F6F3;--card:#fff;
+  --gold:#B08D57;--gold-d:#8C6E3F;--gold-l:#D9BE93;--gold-bg:#FBF6EE;
+  --rose:#D3A196;--ok:#3F9C6B;--warn:#C08238;--danger:#C05A5A;
+  --sh:0 6px 20px rgba(60,45,30,.06);
+  --sh2:0 10px 30px rgba(60,45,30,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:radial-gradient(120% 90% at 50% 0%,#F2EDE5 0%,#E7E0D6 55%,#DED6CA 100%);
+  font-size:14px;overflow:hidden}
+::-webkit-scrollbar{width:0;height:0}
+i.fas,i.far{display:inline-block;font-style:normal}
+
+.mini-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 12px}
+.phone{position:relative;width:390px;max-width:100%;height:min(844px,calc(100vh - 48px));background:var(--bg);
+  border-radius:42px;border:9px solid #191614;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 30px 70px rgba(40,30,20,.32),inset 0 0 0 1px rgba(255,255,255,.06)}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:142px;height:24px;background:#191614;
+  border-bottom-left-radius:15px;border-bottom-right-radius:15px;z-index:60}
+.statusbar{height:42px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 24px 0;
+  font-size:12px;font-weight:700;color:var(--ink);background:transparent;z-index:50;letter-spacing:.2px}
+.statusbar .sb-icons{display:flex;align-items:center;gap:6px;font-size:11px}
+
+.app{flex:1;min-height:0;position:relative;background:var(--bg)}
+.app.ov-open .view{visibility:hidden}
+
+/* ---------- 视图 ---------- */
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:0 0 24px;display:none;-webkit-overflow-scrolling:touch}
+.view.active{display:block}
+
+/* ---------- 通用 ---------- */
+.sec{margin:18px 16px 0}
+.sec-hd{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
+.sec-hd h3{margin:0;font-size:15px;font-weight:700;letter-spacing:.4px}
+.sec-hd h3 em{font-style:normal;color:var(--gold);font-size:10px;font-weight:600;margin-left:6px;letter-spacing:1.4px}
+.sec-hd a{font-size:11.5px;color:var(--ink3);display:flex;align-items:center;gap:3px;cursor:pointer}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh)}
+.muted{color:var(--ink2)}
+.tiny{font-size:11px}
+.btn{border:0;font-family:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:10px 18px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-gold{background:linear-gradient(135deg,#C9A56D,#A8814B);color:#fff;box-shadow:0 6px 16px rgba(176,141,87,.32)}
+.btn-line{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-sm{padding:7px 13px;font-size:12px}
+.btn-block{width:100%}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.2px}
+.tag-gold{background:var(--gold-bg);color:var(--gold-d)}
+.tag-ok{background:#EEF7F1;color:#2F7F55}
+.tag-warn{background:#FDF4E7;color:#9C6520}
+.tag-gray{background:#F3F1EE;color:#8C847C}
+.tag-dark{background:#25211D;color:#E8D3AE}
+
+/* ---------- 首页头部 ---------- */
+.home-hd{padding:14px 16px 0;display:flex;align-items:flex-start;justify-content:space-between}
+.store{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2)}
+.store b{color:var(--ink);font-size:12.5px;font-weight:600}
+.hi{margin-top:10px;font-size:23px;font-weight:800;letter-spacing:.6px;line-height:1.25}
+.hi span{color:var(--gold)}
+.hi-sub{margin-top:5px;font-size:11.5px;color:var(--ink3);letter-spacing:.6px}
+.hd-btn{width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;
+  align-items:center;justify-content:center;color:var(--ink);position:relative;cursor:pointer;box-shadow:var(--sh)}
+.hd-btn em{position:absolute;top:8px;right:9px;width:6px;height:6px;border-radius:50%;background:#C05A5A;border:1.5px solid #fff}
+
+/* ---------- 身份卡 ---------- */
+.mcard{position:relative;margin:14px 16px 0;border-radius:22px;padding:18px 18px 16px;overflow:hidden;
+  background:linear-gradient(135deg,#3B332B 0%,#221D18 58%,#302720 100%);color:#F1E3CB;
+  box-shadow:0 16px 34px rgba(34,29,24,.28);cursor:pointer}
+.mcard::after{content:"";position:absolute;right:-46px;top:-52px;width:168px;height:168px;border-radius:50%;
+  background:radial-gradient(circle,rgba(217,190,147,.34),rgba(217,190,147,0) 68%)}
+.mcard::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(217,190,147,.6),transparent)}
+.mc-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.mc-brand{font-size:9.5px;letter-spacing:2.2px;color:#B9A588;font-weight:600}
+.mc-lv{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#2A231C;
+  background:linear-gradient(135deg,#EBD3A9,#C9A56D);padding:3px 10px;border-radius:999px;letter-spacing:.5px}
+.mc-name{margin-top:12px;font-size:21px;font-weight:800;letter-spacing:2px;color:#F7EEDF;position:relative;z-index:2}
+.mc-no{margin-top:5px;font-size:10.5px;color:#9C9083;letter-spacing:.8px;position:relative;z-index:2}
+.mc-stats{margin-top:16px;padding-top:14px;border-top:1px solid rgba(217,190,147,.18);display:flex;
+  position:relative;z-index:2}
+.mc-stats>div{flex:1;text-align:center}
+.mc-stats>div+div{border-left:1px solid rgba(217,190,147,.14)}
+.mc-stats b{display:block;font-size:17px;font-weight:800;color:#F3E4C9;letter-spacing:.5px}
+.mc-stats span{display:block;margin-top:3px;font-size:10px;color:#9C9083;letter-spacing:.6px}
+
+/* ---------- 快捷入口 ---------- */
+.quick{display:flex;margin:16px 16px 0;padding:16px 6px;background:#fff;border-radius:18px;box-shadow:var(--sh)}
+.quick a{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink);cursor:pointer}
+.q-ico{width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.quick a span{font-size:11px;color:var(--ink2);letter-spacing:.3px}
+.q1{background:#FBF3E8;color:#B0854C}
+.q2{background:#F3F1FA;color:#7C6EA8}
+.q3{background:#EEF7F3;color:#3F8E72}
+.q4{background:#FCF0EE;color:#C07E6E}
+
+/* ---------- 横滑素材卡 ---------- */
+.hscroll{display:flex;gap:11px;overflow-x:auto;padding:2px 16px 4px}
+.pcard{flex:none;width:146px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh);cursor:pointer}
+.pimg{height:96px;position:relative;display:flex;align-items:flex-end;padding:8px}
+.pimg .badge{position:absolute;top:8px;left:8px;font-size:9.5px;font-weight:700;color:#fff;
+  background:rgba(29,26,23,.5);padding:2px 7px;border-radius:999px}
+.pimg .pico{position:absolute;right:9px;bottom:4px;font-size:36px;color:rgba(255,255,255,.42);line-height:1}
+.p1{background:linear-gradient(150deg,#E9D3B8,#C9A47B)}
+.p2{background:linear-gradient(150deg,#CFE0E6,#9BBCC6)}
+.p3{background:linear-gradient(150deg,#E7D6DA,#C6A3AC)}
+.p4{background:linear-gradient(150deg,#DCD9E8,#AFA8C6)}
+.pinfo{padding:9px 10px 11px}
+.pinfo b{display:block;font-size:12.5px;font-weight:700;line-height:1.3}
+.pinfo .cat{font-size:10px;color:var(--ink3);margin-top:2px;line-height:1.4}
+.price{margin-top:7px;display:flex;align-items:baseline;gap:5px}
+.price em{font-style:normal;font-size:14px;font-weight:800;color:var(--gold-d)}
+.price s{font-size:10px;color:var(--ink3)}
+
+/* ---------- KPI ---------- */
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kcell{background:#fff;border-radius:16px;padding:13px 14px;box-shadow:var(--sh)}
+.kcell .kl{font-size:10.5px;color:var(--ink3);letter-spacing:.3px}
+.kcell b{display:block;font-size:20px;font-weight:800;letter-spacing:.3px;margin-top:6px}
+.kcell b small{font-size:11px;font-weight:600;margin-left:2px;color:var(--ink2)}
+.kcell .kd{font-size:10px;color:var(--ink3);margin-top:4px}
+.kcell .kd .up{color:#C05A5A}
+.kcell .kd .dn{color:#3F9C6B}
+
+/* ---------- 趋势图 ---------- */
+.chart{display:flex;align-items:flex-end;gap:9px;height:104px;padding:4px 2px 0}
+.cbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;height:100%;min-width:0}
+.cbar i{width:100%;max-width:20px;border-radius:6px 6px 3px 3px;display:block;
+  background:linear-gradient(180deg,#E7D3AF,#C4A170)}
+.cbar.hi i{background:linear-gradient(180deg,#4A4034,#221D18)}
+.cbar span{font-size:9px;color:var(--ink3);white-space:nowrap}
+
+/* ---------- 推广码 ---------- */
+.qrcard{padding:18px 16px 16px;text-align:center}
+.qr{width:156px;height:156px;margin:6px auto 0;padding:9px;border-radius:14px;background:#fff;
+  border:1px solid var(--line);display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);
+  box-shadow:0 4px 14px rgba(60,45,30,.07)}
+.qr i{display:block}
+.qr-no{font-size:10.5px;color:var(--ink3);letter-spacing:1px;margin-top:11px}
+
+/* ---------- 卡片列表 ---------- */
+.plist{display:flex;flex-direction:column}
+.pitem{padding:14px 15px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:12px;cursor:pointer}
+.pitem:last-child{border-bottom:0}
+.pitem .pi-ico{width:38px;height:38px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;background:#FBF3E8;color:#B0854C}
+.pitem .pi-main{flex:1;min-width:0}
+.pitem .pi-main b{font-size:13px;display:block}
+.pitem .pi-main .pi-sub{font-size:10.5px;color:var(--ink3);margin-top:3px}
+.pitem .pi-bar{height:4px;border-radius:99px;background:#F1ECE4;margin-top:7px;overflow:hidden}
+.pitem .pi-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#D9BE93,#B08D57)}
+.pitem .pi-right{text-align:right;flex:none}
+.pitem .pi-right b{font-size:15px;color:var(--gold-d);font-weight:800}
+.pitem .pi-right span{display:block;font-size:9.5px;color:var(--ink3);margin-top:3px}
+
+/* ---------- 积分卡 ---------- */
+.bal{position:relative;padding:18px 18px 16px;border-radius:22px;overflow:hidden;color:#F1E3CB;
+  background:linear-gradient(135deg,#3B332B 0%,#221D18 58%,#302720 100%);
+  box-shadow:0 16px 34px rgba(34,29,24,.28)}
+.bal::after{content:"";position:absolute;right:-50px;top:-58px;width:176px;height:176px;border-radius:50%;
+  background:radial-gradient(circle,rgba(217,190,147,.32),rgba(217,190,147,0) 68%)}
+.bal .bl{font-size:10.5px;color:#9C9083;letter-spacing:1.6px;position:relative;z-index:2}
+.bal .bn{font-size:31px;font-weight:800;letter-spacing:-.5px;margin-top:6px;color:#F7EEDF;position:relative;z-index:2}
+.bal .bn small{font-size:14px;font-weight:600;margin-right:3px;color:#C9AE84}
+.bal .bm{display:flex;gap:16px;margin-top:13px;font-size:10.5px;color:#9C9083;position:relative;z-index:2;flex-wrap:wrap}
+.bal .bm b{color:#E8D3AE;font-weight:700;font-size:12px;margin-left:4px}
+.bal .bact{display:flex;gap:9px;margin-top:15px;position:relative;z-index:2}
+.bal .bact .btn{flex:1;font-size:12px;padding:9px 0}
+.bal .bact .btn-gold{background:linear-gradient(135deg,#EBD3A9,#C9A56D);color:#2A231C;box-shadow:none}
+.bal .bact .btn-ghost-d{background:rgba(255,255,255,.1);color:#E8D3AE;border:1px solid rgba(217,190,147,.3)}
+.bal .bfoot{margin-top:11px;padding-top:10px;border-top:1px solid rgba(217,190,147,.16);
+  font-size:9.5px;color:#8C8074;line-height:1.6;position:relative;z-index:2;letter-spacing:.2px}
+
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.rcell{background:#fff;border-radius:15px;padding:13px 8px;text-align:center;box-shadow:var(--sh)}
+.rcell b{display:block;font-size:18px;font-weight:800;color:var(--gold-d);letter-spacing:.3px}
+.rcell b small{font-size:10.5px;font-weight:600;margin-left:1px}
+.rcell span{display:block;margin-top:4px;font-size:10px;color:var(--ink3)}
+
+/* ---------- 时间轴 ---------- */
+.log{position:relative;padding-left:24px}
+.log::before{content:"";position:absolute;left:5px;top:6px;bottom:12px;width:1px;background:var(--line)}
+.log-i{position:relative;padding:0 0 16px}
+.log-i:last-child{padding-bottom:2px}
+.log-i::before{content:"";position:absolute;left:-23px;top:4px;width:9px;height:9px;border-radius:50%;
+  background:#fff;border:2px solid var(--gold-l)}
+.log-i.done::before{background:var(--gold);border-color:var(--gold)}
+.log-i .lt{font-size:10.5px;color:var(--ink3);letter-spacing:.4px}
+.log-i .lb{font-size:12.5px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.log-i .lm{font-size:10.5px;color:var(--ink2);margin-top:3px;line-height:1.6}
+
+/* ---------- 提示条 ---------- */
+.note{display:flex;gap:9px;padding:12px 14px;border-radius:15px;background:#FBF6EE;border:1px solid #EFE3D0;
+  font-size:11px;color:#8C6E3F;line-height:1.7}
+.note i{color:#B0854C;margin-top:2px}
+
+/* ---------- 成员 / 客户 ---------- */
+.tm{display:flex;align-items:center;gap:11px;padding:13px 15px;border-bottom:1px solid var(--line2)}
+.tm:last-child{border-bottom:0}
+.tav{width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,#D9BE93,#A8814B);letter-spacing:.5px}
+.tav.g2{background:linear-gradient(135deg,#B7C3CE,#8A99A8)}
+.tav.g3{background:linear-gradient(135deg,#D8C3C9,#B496A0)}
+.tav.dt{font-size:10px;font-weight:700;letter-spacing:0;white-space:nowrap;background:#F5F0E8;color:#8C6E3F}
+.tav.g2.dt{background:#EFF2F4;color:#6B7A88}
+.tav.g3.dt{background:#F7EFF1;color:#96707A}
+.tn{flex:1;min-width:0}
+.tn b{font-size:12.5px;display:flex;align-items:center;gap:6px}
+.tn .m{font-size:10px;color:var(--ink3);margin-top:3px}
+.tr{text-align:right;flex:none}
+.tr b{font-size:12.5px;color:var(--gold-d);font-weight:800}
+.tr span{display:block;font-size:9.5px;color:var(--ink3);margin-top:2px}
+
+.flow{padding:4px 0}
+.flow-i{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.flow-i:last-child{padding-bottom:0}
+.flow-i .fd{width:10px;height:10px;border-radius:50%;flex:none;margin-top:5px;background:#fff;border:2px solid var(--gold-l);z-index:2}
+.flow-i.done .fd{background:var(--gold);border-color:var(--gold)}
+.flow-i.now .fd{background:#fff;border-color:var(--gold);box-shadow:0 0 0 4px rgba(176,141,87,.16)}
+.flow-i:not(:last-child)::before{content:"";position:absolute;left:4.5px;top:16px;bottom:0;width:1px;background:var(--line)}
+.flow-i .fc{flex:1}
+.flow-i .fc b{font-size:12.5px;display:block}
+.flow-i .fc .m{font-size:10.5px;color:var(--ink3);margin-top:4px;line-height:1.6}
+.flow-i .ft{margin-left:auto;font-size:10px;color:var(--ink3);flex:none;padding-top:2px}
+
+/* ---------- 我的 ---------- */
+.me-hd{padding:18px 16px 0;display:flex;align-items:center;gap:13px}
+.me-av{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:21px;font-weight:700;color:#fff;background:linear-gradient(135deg,#D9BE93,#A8814B);
+  box-shadow:0 8px 18px rgba(176,141,87,.28);letter-spacing:1px}
+.me-info{flex:1;min-width:0}
+.me-info b{font-size:17px;letter-spacing:.6px;display:flex;align-items:center;gap:7px}
+.me-info .m{font-size:11px;color:var(--ink3);margin-top:5px;letter-spacing:.3px}
+.me-stats{display:flex;margin:16px 16px 0;background:#fff;border-radius:18px;padding:15px 0;box-shadow:var(--sh)}
+.me-stats>div{flex:1;text-align:center}
+.me-stats>div+div{border-left:1px solid var(--line2)}
+.me-stats b{display:block;font-size:17px;font-weight:800;letter-spacing:.3px}
+.me-stats span{display:block;font-size:10px;color:var(--ink3);margin-top:3px}
+
+.mlist{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh)}
+.mrow{display:flex;align-items:center;gap:12px;padding:14px 15px;border-bottom:1px solid var(--line2);cursor:pointer}
+.mrow:last-child{border-bottom:0}
+.mrow:active{background:#FCFAF7}
+.mrow .mi{width:32px;height:32px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px}
+.mrow .mt{flex:1;font-size:13px}
+.mrow .ms{font-size:10.5px;color:var(--ink3);margin-left:auto}
+.mrow .ar{color:#C9C1B8;font-size:11px;margin-left:8px}
+.mi-a{background:#FBF3E8;color:#B0854C}
+.mi-b{background:#F1F5F2;color:#4E8A6B}
+.mi-c{background:#F3F1FA;color:#7C6EA8}
+.mi-d{background:#FCF1EF;color:#BE7E6E}
+
+.foot-note{margin:22px 16px 0;text-align:center;font-size:10px;color:#B5ADA4;line-height:1.8;letter-spacing:.4px}
+.ver-line{margin:10px 16px 0;text-align:center;font-size:9.5px;color:#C4BCB2;letter-spacing:.8px}
+
+/* ---------- 兑换卡 ---------- */
+.rd{display:flex;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line2);align-items:center}
+.rd:last-child{border-bottom:0}
+.rd-ico{width:46px;height:46px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px}
+.r1{background:#FBF3E8;color:#B0854C}
+.r2{background:#F3F1FA;color:#7C6EA8}
+.r3{background:#EEF7F3;color:#3F8E72}
+.r4{background:#FCF0EE;color:#C07E6E}
+.rd-in{flex:1;min-width:0}
+.rd-in b{font-size:12.5px;display:block;line-height:1.35}
+.rd-in .m{font-size:10px;color:var(--ink3);margin-top:3px;line-height:1.4}
+.rd-pt{margin-top:6px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.rd-pt em{font-style:normal;font-size:13.5px;font-weight:800;color:var(--gold-d);white-space:nowrap}
+.rd-pt em small{font-size:9.5px;font-weight:600;margin-left:1px}
+.rd-pt s{font-size:10px;color:var(--ink3)}
+.rd-act{flex:none;align-self:center}
+.rd-act .btn{padding:6px 12px;font-size:11.5px}
+
+/* ---------- 底部导航 ---------- */
+.tabbar{flex:none;height:64px;display:flex;background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  padding:6px 0 4px;position:relative;z-index:40}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:10px;color:#A79F96;cursor:pointer;letter-spacing:.3px;position:relative}
+.tab i{font-size:18px}
+.tab.active{color:var(--ink);font-weight:700}
+.tab.raise{justify-content:flex-start}
+.tab.raise .orb{width:44px;height:44px;border-radius:50%;margin-top:-12px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:17px;background:linear-gradient(135deg,#DCC29A,#A8814B);
+  box-shadow:0 2px 5px rgba(176,141,87,.16);border:3px solid #fff;transition:transform .2s}
+.tab.raise>span:last-child{text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 6px #fff,0 0 6px #fff}
+.tab.raise:not(.active)>span:last-child{color:#A79F96}
+.tab.raise.active .orb{transform:translateY(-2px) scale(1.04)}
+
+/* ---------- 二级页 ---------- */
+.ov{position:absolute;left:0;right:0;bottom:0;top:42px;background:var(--bg);z-index:55;display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);visibility:hidden}
+.ov.show{transform:none;visibility:visible}
+.ov-hd{flex:none;height:50px;display:flex;align-items:center;padding:0 14px;gap:10px;background:#fff;border-bottom:1px solid var(--line)}
+.ov-hd .bk{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--ink);font-size:15px;cursor:pointer;background:#F7F4EF}
+.ov-hd b{flex:1;text-align:center;font-size:15px;margin-right:32px}
+.ov-body{flex:1;overflow-y:auto;padding:14px 16px 22px}
+
+.pick-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.pick{flex:none;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;
+  font-size:12px;color:var(--ink2);cursor:pointer;font-family:inherit}
+.pick.on{border-color:var(--gold);background:var(--gold-bg);color:var(--gold-d);font-weight:600}
+
+.dt-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line2);font-size:12.5px}
+.dt-row span{color:var(--ink2)}
+.dt-row b{font-weight:600}
+
+.script{background:#fff;border-radius:16px;padding:14px 15px;box-shadow:var(--sh);margin-bottom:11px}
+.script .sh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.script .sh b{font-size:12.5px}
+.script p{margin:8px 0 0;font-size:11.5px;color:var(--ink2);line-height:1.8}
+.script .cp{margin-top:10px;display:flex;justify-content:flex-end}
+
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,10px);background:rgba(29,26,23,.92);
+  color:#fff;padding:10px 18px;border-radius:12px;font-size:12px;z-index:90;opacity:0;
+  transition:all .25s;pointer-events:none;max-width:80%;text-align:center;line-height:1.5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:520px){
+  .mini-page{padding:0}
+  .phone{border:0;border-radius:0;width:100%;height:100vh;box-shadow:none}
+  .notch{display:none}
+  .statusbar{display:none}
+  .home-hd{padding-top:22px}
+  .me-hd{padding-top:26px}
+  .tabbar{height:calc(64px + env(safe-area-inset-bottom));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+}
+</style></head><body>
+<div class="mini-page"><div class="phone">
+<div class="notch"></div>
+<div class="statusbar"><span class="sb-time">9:41</span><span class="sb-icons"><i class="fas fa-signal"></i><i class="fas fa-wifi"></i><i class="fas fa-battery-full"></i></span></div>
+
+<div class="app" id="app">
+
+<!-- ================= 首页 ================= -->
+<div class="view active" data-view="home">
+  <div class="home-hd">
+    <div>
+      <div class="store"><i class="fas fa-medal" style="color:var(--gold)"></i> <b>金牌合伙人</b> <i class="fas fa-chevron-down" style="font-size:8px;color:#C9C1B8"></i></div>
+      <div class="hi">晚上好，<span>陈哲</span></div>
+      <div class="hi-sub">今日新增推荐 2 位 · 到院 3 位</div>
+    </div>
+    <div class="hd-btn" onclick="toast('2 条待办：6 项礼遇待兑换、12 位客户待激活')"><i class="fas fa-bell"></i><em></em></div>
+  </div>
+
+  <div class="mcard" onclick="go('earn')">
+    <div class="mc-top">
+      <span class="mc-brand">PARTNER · ACCOUNT</span>
+      <span class="mc-lv"><i class="fas fa-medal" style="font-size:9px"></i> 金牌合伙人</span>
+    </div>
+    <div class="mc-name">陈哲</div>
+    <div class="mc-no">NO. P2026008 &nbsp;·&nbsp; 累计推荐 12 位</div>
+    <div class="mc-stats">
+      <div><b>8,640</b><span>可用积分</span></div>
+      <div><b>12</b><span>累计推荐</span></div>
+      <div><b>6</b><span>可兑礼遇</span></div>
+    </div>
+  </div>
+
+  <div class="quick">
+    <a onclick="openOv('ovCode')"><span class="q-ico q1"><i class="fas fa-qrcode"></i></span><span>我的推广码</span></a>
+    <a onclick="openOv('ovScript')"><span class="q-ico q2"><i class="fas fa-comment-dots"></i></span><span>拓客话术</span></a>
+    <a onclick="openOv('ovWake')"><span class="q-ico q3"><i class="fas fa-bell-concierge"></i></span><span>沉睡激活</span></a>
+    <a onclick="go('redeem')"><span class="q-ico q4"><i class="fas fa-gift"></i></span><span>积分兑换</span></a>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>今日数据 <em>TODAY</em></h3><a onclick="toast('数据每 30 分钟同步一次（演示）')">刷新 <i class="fas fa-rotate" style="font-size:8px"></i></a></div>
+    <div class="kpi">
+      <div class="kcell"><div class="kl">今日新增推荐</div><b>2<small>位</small></b><div class="kd"><span class="up">+1</span> 较昨日</div></div>
+      <div class="kcell"><div class="kl">今日到院</div><b>3<small>位</small></b><div class="kd">含新客 2 位</div></div>
+      <div class="kcell"><div class="kl">今日获得积分</div><b>1,200</b><div class="kd">到院 + 首单合计</div></div>
+      <div class="kcell"><div class="kl">待激活客户</div><b>12<small>位</small></b><div class="kd">90 天未到院</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>近 7 日推荐积分</h3><a onclick="go('earn')">明细 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+    <div class="card" style="padding:16px 16px 12px">
+      <div class="chart">
+        <div class="cbar"><i style="height:38%"></i><span>12-01</span></div>
+        <div class="cbar"><i style="height:54%"></i><span>12-02</span></div>
+        <div class="cbar"><i style="height:46%"></i><span>12-03</span></div>
+        <div class="cbar"><i style="height:72%"></i><span>12-04</span></div>
+        <div class="cbar"><i style="height:61%"></i><span>12-05</span></div>
+        <div class="cbar"><i style="height:88%"></i><span>12-06</span></div>
+        <div class="cbar hi"><i style="height:66%"></i><span>今天</span></div>
+      </div>
+      <div class="dt-row" style="margin-top:10px"><span>本周累计</span><b style="color:var(--gold-d)">8,640 积分</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>较上周</span><b style="color:#C05A5A">+18.6%</b></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>我的推荐客户</h3><a onclick="openOv('ovCust')">全部 12 位 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+    <div class="card" style="overflow:hidden">
+      <div class="tm" onclick="openOv('ovCust')">
+        <div class="tav">孙</div>
+        <div class="tn"><b>孙女士 <span class="tag tag-warn">待跟进</span></b><div class="m">12-05 推荐 · 12-07 已到院</div></div>
+        <div class="tr"><b>¥8,820</b><span>成交额</span></div>
+      </div>
+      <div class="tm" onclick="openOv('ovCust')">
+        <div class="tav g2">何</div>
+        <div class="tn"><b>何女士 <span class="tag tag-ok">已成交</span></b><div class="m">11-28 推荐 · 成交 2 单</div></div>
+        <div class="tr"><b>¥16,400</b><span>成交额</span></div>
+      </div>
+      <div class="tm" onclick="openOv('ovCust')">
+        <div class="tav g3">林</div>
+        <div class="tn"><b>林女士 <span class="tag tag-gray">沉睡 128 天</span></b><div class="m">钻石会员 · 管家小雨</div></div>
+        <div class="tr"><b>¥86,000</b><span>成交额</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>今日待办</h3></div>
+    <div class="card plist">
+      <div class="pitem" onclick="openOv('ovWake')">
+        <span class="pi-ico" style="background:#FDF4E7;color:#9C6520"><i class="fas fa-bell"></i></span>
+        <div class="pi-main"><b>12 位客户 90 天未到院</b><div class="pi-sub">可用权益券 + 电话回访激活</div></div>
+        <span class="tag tag-warn">待处理</span>
+      </div>
+      <div class="pitem" onclick="go('redeem')">
+        <span class="pi-ico" style="background:#FBF3E8;color:#B0854C"><i class="fas fa-gift"></i></span>
+        <div class="pi-main"><b>6 项礼遇待兑换</b><div class="pi-sub">其中 1,200 积分 30 天内到期</div></div>
+        <span class="tag tag-gold">待兑换</span>
+      </div>
+      <div class="pitem" onclick="openOv('ovCust')">
+        <span class="pi-ico" style="background:#F1F5F2;color:#4E8A6B"><i class="fas fa-user-clock"></i></span>
+        <div class="pi-main"><b>3 位新客待跟进</b><div class="pi-sub">已扫码绑定，尚未到院</div></div>
+        <span class="tag tag-ok">跟进中</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="note"><i class="fas fa-shield-halved"></i>
+      <div>积分按被推荐人真实到院与消费发放，仅计算你直接推荐的客户。积分不可提现、不可转让、不具现金价值，仅可兑换本院指定项目与权益。</div>
+    </div>
+  </div>
+
+  <div class="foot-note">积分数据仅为演示示例 · 不构成任何收益承诺</div>
+  <div class="ver-line">合伙人端 V1.1 · 单层推荐 + 积分礼遇</div>
+</div>
+
+<!-- ================= 推广 ================= -->
+<div class="view" data-view="promo">
+  <div class="home-hd" style="padding-bottom:0">
+    <div>
+      <div class="hi" style="margin-top:0;font-size:22px">推广获客</div>
+      <div class="hi-sub">一人一码 · 扫码即绑定 · 全程可溯源</div>
+    </div>
+    <div class="hd-btn" onclick="openOv('ovRule')"><i class="fas fa-circle-info" style="font-size:13px"></i></div>
+  </div>
+
+  <div class="sec">
+    <div class="card qrcard">
+      <div class="qr" id="qrBox"></div>
+      <div class="qr-no">NO. P2026008 · 专属推广码</div>
+      <div style="display:flex;gap:9px;margin-top:14px">
+        <button class="btn btn-line btn-sm" style="flex:1" onclick="toast('推广海报已生成，可保存到相册')"><i class="fas fa-image"></i> 生成海报</button>
+        <button class="btn btn-dark btn-sm" style="flex:1" onclick="toast('推广链接已复制')"><i class="fas fa-link"></i> 复制链接</button>
+      </div>
+      <div style="display:flex;gap:9px;margin-top:9px">
+        <button class="btn btn-line btn-sm" style="flex:1" onclick="toast('已调起微信分享（演示）')"><i class="fab fa-weixin"></i> 分享微信</button>
+        <button class="btn btn-line btn-sm" style="flex:1" onclick="openOv('ovCode')"><i class="fas fa-expand"></i> 放大展示</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>推广数据</h3><a onclick="toast('近 30 天数据（演示）')">近 30 天</a></div>
+    <div class="rgrid">
+      <div class="rcell"><b>268</b><span>扫码次数</span></div>
+      <div class="rcell"><b>46</b><span>绑定客户</span></div>
+      <div class="rcell"><b>18</b><span>成交客户</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>推广素材 <em>MATERIAL</em></h3><a onclick="toast('素材库共 12 套（演示）')">全部 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+  </div>
+  <div class="hscroll">
+    <div class="pcard" onclick="toast('素材已复制，可直接转发')">
+      <div class="pimg p1"><span class="badge">转化 TOP1</span><i class="fas fa-image pico"></i></div>
+      <div class="pinfo"><b>会员权益长图</b><div class="cat">适合朋友圈 · 已用 86 次</div>
+        <div class="price"><em style="font-size:12px">一键转发</em></div></div>
+    </div>
+    <div class="pcard" onclick="toast('素材已复制，可直接转发')">
+      <div class="pimg p2"><span class="badge">新客</span><i class="fas fa-gift pico"></i></div>
+      <div class="pinfo"><b>首次体验礼包</b><div class="cat">适合私聊 · 已用 64 次</div>
+        <div class="price"><em style="font-size:12px">一键转发</em></div></div>
+    </div>
+    <div class="pcard" onclick="toast('素材已复制，可直接转发')">
+      <div class="pimg p3"><span class="badge">抗衰</span><i class="fas fa-wand-magic-sparkles pico"></i></div>
+      <div class="pinfo"><b>热玛吉科普图</b><div class="cat">适合社群 · 已用 41 次</div>
+        <div class="price"><em style="font-size:12px">一键转发</em></div></div>
+    </div>
+    <div class="pcard" onclick="toast('素材已复制，可直接转发')">
+      <div class="pimg p4"><span class="badge">沉睡唤醒</span><i class="fas fa-bell-concierge pico"></i></div>
+      <div class="pinfo"><b>回归礼遇海报</b><div class="cat">适合回访 · 已用 33 次</div>
+        <div class="price"><em style="font-size:12px">一键转发</em></div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>拓客工具</h3></div>
+    <div class="mlist">
+      <div class="mrow" onclick="openOv('ovScript')">
+        <span class="mi mi-a"><i class="fas fa-comment-dots"></i></span>
+        <span class="mt">AI 拓客话术库</span><span class="ms">24 套</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="openOv('ovWake')">
+        <span class="mi mi-b"><i class="fas fa-bell-concierge"></i></span>
+        <span class="mt">沉睡客户激活</span><span class="ms">12 位</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="openOv('ovCust')">
+        <span class="mi mi-c"><i class="fas fa-address-book"></i></span>
+        <span class="mt">我的推荐</span><span class="ms">12 位</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="go('redeem')">
+        <span class="mi mi-b"><i class="fas fa-gift"></i></span>
+        <span class="mt">积分兑换</span><span class="ms">8,640 可用</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="openOv('ovRule')">
+        <span class="mi mi-d"><i class="fas fa-scale-balanced"></i></span>
+        <span class="mt">积分规则与合规</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="note"><i class="fas fa-triangle-exclamation"></i>
+      <div>推广内容须使用平台统一素材，不得承诺疗效、不得使用「最」「第一」等绝对化用语，不得以返现或返积分诱导消费。</div>
+    </div>
+  </div>
+  <div class="foot-note">客户绑定以首次扫码为准 · 保护期 12 个月<br>跨渠道归属冲突由运营人工裁定</div>
+</div>
+
+<!-- ================= 积分 ================= -->
+<div class="view" data-view="earn">
+  <div class="home-hd" style="padding-bottom:0">
+    <div>
+      <div class="hi" style="margin-top:0;font-size:22px">积分与礼遇</div>
+      <div class="hi-sub">仅可兑换本院权益 · 不可提现转让</div>
+    </div>
+    <div class="hd-btn" onclick="openOv('ovSettle')"><i class="fas fa-receipt" style="font-size:13px"></i></div>
+  </div>
+
+  <div class="sec" style="margin-top:14px">
+    <div class="bal">
+      <div class="bl">可用积分</div>
+      <div class="bn">8,640</div>
+      <div class="bm">
+        <span>累计获得<b>24,600</b></span>
+        <span>已兑换<b>15,960</b></span>
+        <span>即将过期<b>1,200</b></span>
+      </div>
+      <div class="bact">
+        <button class="btn btn-ghost-d" onclick="openOv('ovSettle')">积分明细</button>
+        <button class="btn btn-gold" onclick="go('redeem')">去兑换</button>
+      </div>
+      <div class="bfoot">积分不具现金价值，不可提现、转让、兑现或购买，有效期 12 个月。</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>本月积分</h3><a onclick="toast('积分日历（演示）')">日历 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+    <div class="rgrid">
+      <div class="rcell"><b>4,320</b><span>本月获得</span></div>
+      <div class="rcell"><b>2,400</b><span>已兑换</span></div>
+      <div class="rcell"><b>1,200</b><span>即将过期</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>积分获取规则</h3><a onclick="openOv('ovRule')">规则 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+    <div class="card plist">
+      <div class="pitem" onclick="toast('被推荐人首次到院后发放（演示）')">
+        <span class="pi-ico"><i class="fas fa-door-open"></i></span>
+        <div class="pi-main"><b>推荐到院 · 500 积分 / 人</b>
+          <div class="pi-sub">本月 3 人 · 被推荐人首次到院即计</div>
+          <div class="pi-bar"><i style="width:35%"></i></div>
+        </div>
+        <div class="pi-right"><b>1,500</b><span>本月</span></div>
+      </div>
+      <div class="pitem" onclick="toast('按被推荐人实付 8% 计，单笔上限 2,500 积分（演示）')">
+        <span class="pi-ico" style="background:#F3F1FA;color:#7C6EA8"><i class="fas fa-receipt"></i></span>
+        <div class="pi-main"><b>首次消费 · 实付 8%</b>
+          <div class="pi-sub">本月 2 单 · 单笔上限 2,500 积分</div>
+          <div class="pi-bar"><i style="width:58%"></i></div>
+        </div>
+        <div class="pi-right"><b>2,520</b><span>本月</span></div>
+      </div>
+      <div class="pitem" onclick="toast('按被推荐人复购实付 4% 计，单笔上限 1,000 积分（演示）')">
+        <span class="pi-ico" style="background:#EEF7F3;color:#3F8E72"><i class="fas fa-rotate"></i></span>
+        <div class="pi-main"><b>复购 · 实付 4%</b>
+          <div class="pi-sub">本月 3 单 · 单笔上限 1,000 积分</div>
+          <div class="pi-bar"><i style="width:7%"></i></div>
+        </div>
+        <div class="pi-right"><b>300</b><span>本月</span></div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:12px"><i class="fas fa-circle-info"></i>
+      <div>仅计算你直接推荐的客户。其再推荐他人所产生的消费，不计入你的积分。</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>积分记录</h3><a onclick="openOv('ovSettle')">全部 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+    <div class="card" style="padding:16px 16px 4px">
+      <div class="log">
+        <div class="log-i done">
+          <div class="lt">2026-12-06</div>
+          <div class="lb">推荐到院 +500 <span class="tag tag-ok">已入账</span></div>
+          <div class="lm">孙女士 · 首次到院 · 南山旗舰店</div>
+        </div>
+        <div class="log-i done">
+          <div class="lt">2026-12-05</div>
+          <div class="lb">首次消费 +706 <span class="tag tag-ok">已入账</span></div>
+          <div class="lm">孙女士 · 热玛吉 FLX ¥8,820 × 8%</div>
+        </div>
+        <div class="log-i done">
+          <div class="lt">2026-12-04</div>
+          <div class="lb">复购积分 +120 <span class="tag tag-ok">已入账</span></div>
+          <div class="lm">何女士 · 水光 ¥3,000 × 4%</div>
+        </div>
+        <div class="log-i">
+          <div class="lt">2026-12-02</div>
+          <div class="lb">兑换扣减 −2,400 <span class="tag tag-gray">已兑换</span></div>
+          <div class="lm">光子嫩肤单次 · 兑换后 90 天内有效</div>
+        </div>
+        <div class="log-i">
+          <div class="lt">2026-12-01</div>
+          <div class="lb">推荐到院 +500 <span class="tag tag-ok">已入账</span></div>
+          <div class="lm">吴女士 · 首次到院</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="note"><i class="fas fa-shield-halved"></i>
+      <div>积分按自然月核算，被推荐人到院或消费后 3 个工作日内发放；退款订单同步冲减对应积分。积分到期前 30 天在页面提示。</div>
+    </div>
+  </div>
+  <div class="foot-note">积分示例仅用于演示 · 不构成任何收益承诺<br>积分不具现金价值 · 仅可兑换本院指定权益</div>
+</div>
+
+<!-- ================= 兑换 ================= -->
+<div class="view" data-view="redeem">
+  <div class="home-hd" style="padding-bottom:0">
+    <div>
+      <div class="hi" style="margin-top:0;font-size:22px">积分兑换</div>
+      <div class="hi-sub">仅可兑换本院项目与权益</div>
+    </div>
+    <div class="hd-btn" onclick="openOv('ovSettle')"><i class="fas fa-clock-rotate-left" style="font-size:13px"></i></div>
+  </div>
+
+  <div class="sec" style="margin-top:14px">
+    <div class="rgrid">
+      <div class="rcell"><b>8,640</b><span>可用积分</span></div>
+      <div class="rcell"><b>6</b><span>可兑礼遇</span></div>
+      <div class="rcell"><b>1,200</b><span>即将过期</span></div>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:14px">
+    <div class="pick-row">
+      <button class="pick on" onclick="pickOne(this)">全部</button>
+      <button class="pick" onclick="pickOne(this)">面部护理</button>
+      <button class="pick" onclick="pickOne(this)">身体护理</button>
+      <button class="pick" onclick="pickOne(this)">术后修复</button>
+      <button class="pick" onclick="pickOne(this)">品牌礼遇</button>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:12px">
+    <div class="card" style="overflow:hidden">
+      <div class="rd">
+        <span class="rd-ico r1"><i class="fas fa-droplet"></i></span>
+        <div class="rd-in">
+          <b>小气泡深层清洁</b>
+          <div class="m">面部护理 · 单次 · 约 45 分钟</div>
+          <div class="rd-pt"><em>800<small>积分</small></em><s>原价 ¥380</s></div>
+        </div>
+        <div class="rd-act"><button class="btn btn-gold" onclick="toast('已提交兑换申请，可在「积分明细」查看')">兑换</button></div>
+      </div>
+      <div class="rd">
+        <span class="rd-ico r2"><i class="fas fa-wand-magic-sparkles"></i></span>
+        <div class="rd-in">
+          <b>光子嫩肤单次</b>
+          <div class="m">面部护理 · 单次 · 需医师面诊评估</div>
+          <div class="rd-pt"><em>2,400<small>积分</small></em><s>原价 ¥1,280</s></div>
+        </div>
+        <div class="rd-act"><button class="btn btn-gold" onclick="toast('已提交兑换申请，可在「积分明细」查看')">兑换</button></div>
+      </div>
+      <div class="rd">
+        <span class="rd-ico r3"><i class="fas fa-hand-holding-medical"></i></span>
+        <div class="rd-in">
+          <b>术后修复护理</b>
+          <div class="m">术后修复 · 单次 · 含冷敷与修护面膜</div>
+          <div class="rd-pt"><em>1,200<small>积分</small></em><s>原价 ¥580</s></div>
+        </div>
+        <div class="rd-act"><button class="btn btn-gold" onclick="toast('已提交兑换申请，可在「积分明细」查看')">兑换</button></div>
+      </div>
+      <div class="rd">
+        <span class="rd-ico r4"><i class="fas fa-gift"></i></span>
+        <div class="rd-in">
+          <b>品牌联名礼盒</b>
+          <div class="m">品牌礼遇 · 到店自提 · 数量有限</div>
+          <div class="rd-pt"><em>600<small>积分</small></em><s>原价 ¥299</s></div>
+        </div>
+        <div class="rd-act"><button class="btn btn-gold" onclick="toast('已提交兑换申请，可在「积分明细」查看')">兑换</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="note"><i class="fas fa-circle-info"></i>
+      <div>兑换成功后 90 天内到院使用，逾期作废。积分不可折现、不可转让、不可退款；涉及医疗项目的，到院后由医师面诊确认是否适合操作。</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="card" style="padding:6px 16px">
+      <div class="dt-row"><span>本月已兑换</span><b>2,400 积分</b></div>
+      <div class="dt-row"><span>累计已兑换</span><b>15,960 积分</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>兑换次数</span><b>6 次</b></div>
+    </div>
+  </div>
+
+  <div class="foot-note">兑换成功后 90 天内到院使用 · 逾期作废<br>积分不可折现转让 · 医疗项目需医师面诊</div>
+</div>
+
+<!-- ================= 我的 ================= -->
+<div class="view" data-view="mine">
+  <div class="me-hd">
+    <div class="me-av">陈</div>
+    <div class="me-info">
+      <b>陈哲 <span class="tag tag-gold" style="font-size:9.5px">金牌合伙人</span></b>
+      <div class="m">138****6620 · 编号 P2026008</div>
+    </div>
+    <div class="hd-btn" onclick="toast('资料编辑（演示）')"><i class="fas fa-pen" style="font-size:12px"></i></div>
+  </div>
+
+  <div class="me-stats">
+    <div><b>24,600</b><span>累计积分</span></div>
+    <div><b>12</b><span>累计推荐</span></div>
+    <div><b>46</b><span>绑定客户</span></div>
+  </div>
+
+  <div class="sec">
+    <div class="mlist">
+      <div class="mrow" onclick="openOv('ovCust')">
+        <span class="mi mi-a"><i class="fas fa-address-book"></i></span>
+        <span class="mt">我的推荐</span><span class="ms">12 位</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="openOv('ovCode')">
+        <span class="mi mi-a"><i class="fas fa-qrcode"></i></span>
+        <span class="mt">我的推广码</span><span class="ms">扫码 268</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="openOv('ovWake')">
+        <span class="mi mi-a"><i class="fas fa-bell-concierge"></i></span>
+        <span class="mt">沉睡客户激活</span><span class="ms">12 位</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="mlist">
+      <div class="mrow" onclick="go('earn')">
+        <span class="mi mi-b"><i class="fas fa-coins"></i></span>
+        <span class="mt">积分与礼遇</span><span class="ms">可用 8,640</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="go('redeem')">
+        <span class="mi mi-b"><i class="fas fa-gift"></i></span>
+        <span class="mt">积分兑换</span><span class="ms">6 项可兑</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="openOv('ovSettle')">
+        <span class="mi mi-b"><i class="fas fa-receipt"></i></span>
+        <span class="mt">积分明细</span><span class="ms">5 笔</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('已兑换 6 次，累计使用 15,960 积分')">
+        <span class="mi mi-b"><i class="fas fa-clock-rotate-left"></i></span>
+        <span class="mt">兑换记录</span><span class="ms">6 次</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="mlist">
+      <div class="mrow" onclick="openOv('ovPerm')">
+        <span class="mi mi-c"><i class="fas fa-user-lock"></i></span>
+        <span class="mt">数据权限与归属</span><span class="ms">已签署</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="openOv('ovRule')">
+        <span class="mi mi-c"><i class="fas fa-scale-balanced"></i></span>
+        <span class="mt">积分规则与合规</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('协议已签署：2026-03-08')">
+        <span class="mi mi-c"><i class="fas fa-file-signature"></i></span>
+        <span class="mt">合伙人协议</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="mlist">
+      <div class="mrow" onclick="toast('运营顾问 小雅 · 09:00-21:00')">
+        <span class="mi mi-d"><i class="fas fa-headset"></i></span>
+        <span class="mt">联系运营顾问</span><span class="ms">小雅</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('400-888-6666 · 09:00-21:00')">
+        <span class="mi mi-d"><i class="fas fa-phone"></i></span>
+        <span class="mt">客服电话</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('医美合伙人小程序 v1.1.0（合规改造版）')">
+        <span class="mi mi-d"><i class="fas fa-circle-info"></i></span>
+        <span class="mt">关于我们</span><span class="ms">v1.1.0</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-note">本版本为单层推荐 + 积分礼遇模式<br>不发展层级 · 不收入门费 · 不按发展人数计酬<br>积分不可提现 · 不构成收益承诺</div>
+  <div class="ver-line">© 2026 医美合伙人 · 合伙人端 V1.1</div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ================= 底部导航 ================= -->
+<div class="tabbar">
+  <div class="tab active" data-tab="home" onclick="go('home')"><i class="fas fa-house"></i><span>首页</span></div>
+  <div class="tab" data-tab="promo" onclick="go('promo')"><i class="fas fa-bullhorn"></i><span>推广</span></div>
+  <div class="tab raise" data-tab="earn" onclick="go('earn')">
+    <span class="orb"><i class="fas fa-coins"></i></span><span>积分</span>
+  </div>
+  <div class="tab" data-tab="redeem" onclick="go('redeem')"><i class="fas fa-gift"></i><span>兑换</span></div>
+  <div class="tab" data-tab="mine" onclick="go('mine')"><i class="fas fa-user"></i><span>我的</span></div>
+</div>
+
+<!-- ================= 二级页：我的推广码 ================= -->
+<div class="ov" id="ovCode">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovCode')"><i class="fas fa-chevron-left"></i></span><b>我的推广码</b></div>
+  <div class="ov-body">
+    <div class="card qrcard">
+      <div class="qr" id="qrBox2"></div>
+      <div class="qr-no">NO. P2026008 · 金牌合伙人</div>
+      <div style="display:flex;gap:9px;margin-top:16px">
+        <button class="btn btn-line btn-sm" style="flex:1" onclick="toast('推广海报已保存到相册')"><i class="fas fa-download"></i> 保存海报</button>
+        <button class="btn btn-dark btn-sm" style="flex:1" onclick="toast('推广链接已复制')"><i class="fas fa-copy"></i> 复制链接</button>
+      </div>
+    </div>
+    <div class="card" style="padding:6px 16px;margin-top:14px">
+      <div class="dt-row"><span>扫码次数</span><b>268 次</b></div>
+      <div class="dt-row"><span>绑定客户</span><b>46 位</b></div>
+      <div class="dt-row"><span>到院客户</span><b>26 位</b></div>
+      <div class="dt-row"><span>成交客户</span><b>18 位</b></div>
+      <div class="dt-row"><span>绑定转化率</span><b style="color:var(--gold-d)">17.2%</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>客户保护期</span><b>12 个月</b></div>
+    </div>
+    <div class="note" style="margin-top:14px"><i class="fas fa-circle-info"></i>
+      <div>客户首次扫码即绑定归属；保护期内其他渠道扫码不改变归属。保护期到期后按最近一次触达重新判定。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 二级页：拓客话术 ================= -->
+<div class="ov" id="ovScript">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovScript')"><i class="fas fa-chevron-left"></i></span><b>拓客话术库</b></div>
+  <div class="ov-body">
+    <div class="pick-row" style="margin-bottom:14px">
+      <button class="pick on" onclick="pickOne(this)">首次触达</button>
+      <button class="pick" onclick="pickOne(this)">朋友圈</button>
+      <button class="pick" onclick="pickOne(this)">异议处理</button>
+      <button class="pick" onclick="pickOne(this)">术后关怀</button>
+    </div>
+
+    <div class="script">
+      <div class="sh"><b>首次触达 · 朋友转介绍</b><span class="tag tag-gold">转化 42%</span></div>
+      <p>姐，我是陈哲，之前张姐提过你在意法令纹和下颌线。<br>我这边对接的是南山旗舰店，可以先帮你约一次免费的皮肤检测，不推销项目，检测完你再决定要不要做。</p>
+      <div class="cp"><button class="btn btn-line btn-sm" onclick="toast('话术已复制到剪贴板')"><i class="fas fa-copy"></i> 复制</button></div>
+    </div>
+
+    <div class="script">
+      <div class="sh"><b>首次触达 · 老客唤醒</b><span class="tag tag-gold">转化 36%</span></div>
+      <p>姐，好久没见你到店了。这个月会员回归礼遇里有一次免费的补水护理，我帮你留了个位置，你看周三还是周五方便？</p>
+      <div class="cp"><button class="btn btn-line btn-sm" onclick="toast('话术已复制到剪贴板')"><i class="fas fa-copy"></i> 复制</button></div>
+    </div>
+
+    <div class="script">
+      <div class="sh"><b>异议处理 · 怕被推销</b><span class="tag tag-warn">高频</span></div>
+      <p>完全理解。第一次到店只做两件事：皮肤检测 + 医师面诊评估，不出方案、不报价也可以。<br>检测报告你自己带走，觉得合适再谈。</p>
+      <div class="cp"><button class="btn btn-line btn-sm" onclick="toast('话术已复制到剪贴板')"><i class="fas fa-copy"></i> 复制</button></div>
+    </div>
+
+    <div class="script">
+      <div class="sh"><b>异议处理 · 觉得太贵</b><span class="tag tag-gray">合规提示</span></div>
+      <p>价格上我不做承诺，会员价是按等级折扣算的，具体以到店后的报价单为准。<br>可以先把预算告诉我，我帮你问一下有没有更合适的项目组合。</p>
+      <div class="cp"><button class="btn btn-line btn-sm" onclick="toast('话术已复制到剪贴板')"><i class="fas fa-copy"></i> 复制</button></div>
+    </div>
+
+    <div class="note" style="margin-top:4px"><i class="fas fa-triangle-exclamation"></i>
+      <div>话术由 AI 按场景生成，涉及疗效、价格、对比承诺的内容不可直接发送，需替换为面诊口径。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 二级页：沉睡激活 ================= -->
+<div class="ov" id="ovWake">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovWake')"><i class="fas fa-chevron-left"></i></span><b>沉睡客户激活</b></div>
+  <div class="ov-body">
+    <div class="rgrid" style="margin-bottom:14px">
+      <div class="rcell"><b>12</b><span>待激活</span></div>
+      <div class="rcell"><b>¥46,800</b><span>历史消费</span></div>
+      <div class="rcell"><b>3</b><span>已召回</span></div>
+    </div>
+
+    <div class="card plist" style="margin-bottom:14px">
+      <div class="tm">
+        <div class="tav">林</div>
+        <div class="tn"><b>林女士 <span class="tag tag-warn">128 天</span></b><div class="m">钻石会员 · 历史消费 ¥86,000</div></div>
+        <div class="tr"><b>热玛吉</b><span>上次项目</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav g2">周</div>
+        <div class="tn"><b>周女士 <span class="tag tag-warn">96 天</span></b><div class="m">铂金会员 · 历史消费 ¥32,000</div></div>
+        <div class="tr"><b>水光</b><span>上次项目</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav g3">吴</div>
+        <div class="tn"><b>吴女士 <span class="tag tag-gray">91 天</span></b><div class="m">体验客户 · 历史消费 ¥3,800</div></div>
+        <div class="tr"><b>光子</b><span>上次项目</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav g2">郑</div>
+        <div class="tn"><b>郑女士 <span class="tag tag-gray">90 天</span></b><div class="m">钻石会员 · 剩余权益 4 次未用</div></div>
+        <div class="tr"><b>超声炮</b><span>上次项目</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px;margin-bottom:14px">
+      <b style="font-size:12.5px">推荐激活动作</b>
+      <div class="dt-row" style="margin-top:6px"><span>权益券（免费补水 1 次）</span><b>4 人可发</b></div>
+      <div class="dt-row"><span>管家电话回访</span><b>建议 3 日内</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>术后关怀短信</span><b>已发 2 人</b></div>
+    </div>
+
+    <button class="btn btn-gold btn-block" onclick="toast('已为 12 位客户批量发起激活，管家将在 24 小时内回访')">一键发起激活</button>
+    <p class="tiny" style="color:var(--ink3);margin:12px 0 0;line-height:1.7;text-align:center">激活动作由管家执行 · 你可在客户列表查看跟进状态</p>
+  </div>
+</div>
+
+<!-- ================= 二级页：我的推荐 ================= -->
+<div class="ov" id="ovCust">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovCust')"><i class="fas fa-chevron-left"></i></span><b>我的推荐</b></div>
+  <div class="ov-body">
+    <div class="rgrid" style="margin-bottom:14px">
+      <div class="rcell"><b>12</b><span>推荐客户</span></div>
+      <div class="rcell"><b>18</b><span>成交客户</span></div>
+      <div class="rcell"><b>¥392,000</b><span>累计成交</span></div>
+    </div>
+    <div class="pick-row" style="margin-bottom:14px">
+      <button class="pick on" onclick="pickOne(this)">全部</button>
+      <button class="pick" onclick="pickOne(this)">待跟进</button>
+      <button class="pick" onclick="pickOne(this)">已成交</button>
+      <button class="pick" onclick="pickOne(this)">沉睡</button>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <div class="tm">
+        <div class="tav">孙</div>
+        <div class="tn"><b>孙女士 <span class="tag tag-warn">待跟进</span></b><div class="m">12-05 推荐 · 12-07 已到院</div></div>
+        <div class="tr"><b>¥8,820</b><span>成交额</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav g2">林</div>
+        <div class="tn"><b>林女士 <span class="tag tag-gray">沉睡 128 天</span></b><div class="m">钻石会员 · 管家小雨</div></div>
+        <div class="tr"><b>¥86,000</b><span>成交额</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav g3">何</div>
+        <div class="tn"><b>何女士 <span class="tag tag-ok">已成交</span></b><div class="m">11-28 推荐 · 成交 2 单</div></div>
+        <div class="tr"><b>¥16,400</b><span>成交额</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav g2">周</div>
+        <div class="tn"><b>周女士 <span class="tag tag-gray">沉睡 96 天</span></b><div class="m">铂金会员 · 上次项目 水光</div></div>
+        <div class="tr"><b>¥32,000</b><span>成交额</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav">吴</div>
+        <div class="tn"><b>吴女士 <span class="tag tag-warn">待跟进</span></b><div class="m">12-06 推荐 · 尚未到院</div></div>
+        <div class="tr"><b>—</b><span>成交额</span></div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px"><i class="fas fa-circle-info"></i>
+      <div>客户姓名按隐私规则脱敏展示；健康与美学档案不对合伙人开放，仅可查看到院与成交节点。此处仅展示你直接推荐的客户。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 二级页：积分明细 ================= -->
+<div class="ov" id="ovSettle">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovSettle')"><i class="fas fa-chevron-left"></i></span><b>积分明细</b></div>
+  <div class="ov-body">
+    <div class="card" style="padding:6px 16px;margin-bottom:14px">
+      <div class="dt-row"><span>可用积分</span><b style="color:var(--gold-d);font-size:15px">8,640</b></div>
+      <div class="dt-row"><span>累计获得</span><b>24,600</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>累计已兑换</span><b>15,960</b></div>
+    </div>
+    <div class="pick-row" style="margin-bottom:14px">
+      <button class="pick on" onclick="pickOne(this)">全部</button>
+      <button class="pick" onclick="pickOne(this)">获得</button>
+      <button class="pick" onclick="pickOne(this)">兑换</button>
+      <button class="pick" onclick="pickOne(this)">即将过期</button>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <div class="tm">
+        <div class="tav dt">12-06</div>
+        <div class="tn"><b>推荐到院 +500 <span class="tag tag-ok">已入账</span></b><div class="m">孙女士 · 首次到院</div></div>
+        <div class="tr"><b>+500</b><span>积分</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav g2 dt">12-05</div>
+        <div class="tn"><b>首次消费 +706 <span class="tag tag-ok">已入账</span></b><div class="m">热玛吉 FLX ¥8,820 × 8%</div></div>
+        <div class="tr"><b>+706</b><span>积分</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav g3 dt">12-04</div>
+        <div class="tn"><b>复购积分 +120 <span class="tag tag-ok">已入账</span></b><div class="m">何女士 · 水光 ¥3,000 × 4%</div></div>
+        <div class="tr"><b>+120</b><span>积分</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav g2 dt">12-02</div>
+        <div class="tn"><b>兑换扣减 <span class="tag tag-gray">已兑换</span></b><div class="m">光子嫩肤单次 · 90 天内有效</div></div>
+        <div class="tr"><b>−2,400</b><span>积分</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav dt">12-01</div>
+        <div class="tn"><b>推荐到院 +500 <span class="tag tag-ok">已入账</span></b><div class="m">吴女士 · 首次到院</div></div>
+        <div class="tr"><b>+500</b><span>积分</span></div>
+      </div>
+      <div class="tm">
+        <div class="tav dt">11-28</div>
+        <div class="tn"><b>积分到期提醒 <span class="tag tag-warn">30 天内</span></b><div class="m">1,200 积分将于 12-28 到期</div></div>
+        <div class="tr"><b>1,200</b><span>待使用</span></div>
+      </div>
+    </div>
+    <button class="btn btn-dark btn-block" style="margin-top:16px" onclick="toast('明细已导出为 CSV（演示）')"><i class="fas fa-download"></i> 导出明细</button>
+    <p class="tiny" style="color:var(--ink3);margin:12px 0 0;line-height:1.7;text-align:center">积分以到院与消费记录为准<br>退款订单同步冲减对应积分</p>
+  </div>
+</div>
+
+<!-- ================= 二级页：数据权限与归属 ================= -->
+<div class="ov" id="ovPerm">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovPerm')"><i class="fas fa-chevron-left"></i></span><b>数据权限与归属</b></div>
+  <div class="ov-body">
+    <div class="card" style="padding:16px;background:#FBF8F3">
+      <b style="font-size:12.5px;color:var(--gold-d)">你能看到什么</b>
+      <p style="font-size:11px;color:var(--ink2);line-height:1.8;margin:7px 0 0">仅可见你直接推荐的客户、订单与积分数据；健康档案、美学档案、术后记录不对合伙人开放。</p>
+    </div>
+
+    <div class="card" style="padding:6px 16px;margin-top:14px">
+      <div class="dt-row"><span>客户归属判定</span><b>首次扫码绑定</b></div>
+      <div class="dt-row"><span>客户保护期</span><b>12 个月</b></div>
+      <div class="dt-row"><span>跨渠道冲突</span><b>运营人工裁定</b></div>
+      <div class="dt-row"><span>积分归属</span><b>仅限直接推荐客户</b></div>
+      <div class="dt-row"><span>数据导出</span><b>仅限本人数据</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>权限失效</span><b>合作终止次日</b></div>
+    </div>
+
+    <div class="card" style="padding:6px 16px;margin-top:14px">
+      <div class="dt-row"><span>合伙人协议</span><b>已签署 · 2026-03-08</b></div>
+      <div class="dt-row"><span>数据保密承诺</span><b>已签署</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>客户信息使用范围</span><b>仅限触达与跟进</b></div>
+    </div>
+
+    <div class="note" style="margin-top:14px"><i class="fas fa-user-lock"></i>
+      <div>禁止截屏、导出、转存客户信息；违规将冻结账号并终止合作。所有查看行为留痕可追溯。</div>
+    </div>
+
+    <button class="btn btn-line btn-block" style="margin-top:16px" onclick="toast('已生成数据权限说明（演示）')">查看完整权限说明</button>
+  </div>
+</div>
+
+<!-- ================= 二级页：积分规则与合规 ================= -->
+<div class="ov" id="ovRule">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovRule')"><i class="fas fa-chevron-left"></i></span><b>积分规则与合规</b></div>
+  <div class="ov-body">
+    <div class="card" style="padding:16px">
+      <b style="font-size:12.5px">积分获取（仅一级推荐）</b>
+      <div class="dt-row" style="margin-top:6px"><span>被推荐人首次到院</span><b style="color:var(--gold-d)">500 积分 / 人</b></div>
+      <div class="dt-row"><span>被推荐人首次消费</span><b style="color:var(--gold-d)">实付 8%，上限 2,500</b></div>
+      <div class="dt-row"><span>被推荐人复购</span><b style="color:var(--gold-d)">实付 4%，上限 1,000</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>计算基数</span><b>订单实付金额</b></div>
+      <p style="font-size:11px;color:var(--ink2);line-height:1.8;margin:9px 0 0">仅计算你直接推荐的客户。被推荐人再推荐他人所产生的消费，不计入你的积分。</p>
+    </div>
+
+    <div class="card" style="padding:16px;margin-top:14px">
+      <b style="font-size:12.5px">积分使用</b>
+      <div class="dt-row" style="margin-top:6px"><span>使用范围</span><b>本院指定项目与权益</b></div>
+      <div class="dt-row"><span>可否提现</span><b>不可提现</b></div>
+      <div class="dt-row"><span>可否转让 / 兑现</span><b>不可转让、不可兑现</b></div>
+      <div class="dt-row"><span>有效期</span><b>12 个月，到期清零</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>兑换后使用期</span><b>90 天内到院使用</b></div>
+    </div>
+
+    <div class="card" style="padding:16px;margin-top:14px;background:#FDF7F6;border:1px solid #F3DEDA">
+      <b style="font-size:12.5px;color:#B0554F">合规红线</b>
+      <p style="font-size:11px;color:#8C5A55;line-height:1.8;margin:8px 0 0">本计划为单层推荐，不发展层级、不收取任何入门费或保证金、不按发展人数计酬、不设团队业绩提成。不得承诺疗效与收益、不得使用绝对化用语、不得虚构案例与对比图、不得诱导贷款消费、不得代客下单或私自收取客户款项。</p>
+    </div>
+
+    <div class="note" style="margin-top:14px"><i class="fas fa-triangle-exclamation"></i>
+      <div>积分规则调整将提前 7 日在页面公示。积分不具现金价值，不构成任何收益承诺；如与法律法规或平台规则冲突，以法律法规与平台规则为准。</div>
+    </div>
+
+    <div class="ver-line" style="margin-top:18px">积分规则 V1.1 · 生效日期 2026-12-07</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div></div><!-- /phone -->
+
+<script>
+(function(){
+  /* ---------- Tab 切换 ---------- */
+  window.go=function(v){
+    document.querySelectorAll('.view').forEach(function(el){
+      el.classList.toggle('active',el.dataset.view===v);
+    });
+    document.querySelectorAll('.tab').forEach(function(t){
+      t.classList.toggle('active',t.dataset.tab===v);
+    });
+    var sc=document.querySelector('.view[data-view="'+v+'"]');
+    if(sc)sc.scrollTop=0;
+  };
+
+  /* ---------- 二级页 ---------- */
+  window.openOv=function(id){
+    var el=document.getElementById(id);
+    if(el)el.classList.add('show');
+    var app=document.getElementById('app');
+    if(app)app.classList.add('ov-open');
+  };
+  window.closeOv=function(id){
+    var el=document.getElementById(id);
+    if(el)el.classList.remove('show');
+    setTimeout(function(){
+      var app=document.getElementById('app');
+      if(app&&!document.querySelector('.ov.show'))app.classList.remove('ov-open');
+    },320);
+  };
+
+  /* ---------- 单选 chip ---------- */
+  window.pickOne=function(btn){
+    var row=btn.parentNode;
+    row.querySelectorAll('.pick').forEach(function(b){b.classList.remove('on')});
+    btn.classList.add('on');
+  };
+
+  /* ---------- Toast ---------- */
+  var tmr;
+  window.toast=function(msg){
+    var t=document.getElementById('toast');
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(tmr);
+    tmr=setTimeout(function(){t.classList.remove('show')},2200);
+  };
+
+  /* ---------- 二维码图案（纯 CSS 网格模拟） ---------- */
+  function drawQR(el){
+    if(!el)return;
+    var n=21,html='';
+    for(var i=0;i<n*n;i++){
+      var x=i%n,y=Math.floor(i/n);
+      var finder=(x<7&&y<7)||(x>=n-7&&y<7)||(x<7&&y>=n-7);
+      var on;
+      if(finder){
+        var lx=x<7?x:x-(n-7),ly=y<7?y:y-(n-7);
+        var d=Math.max(Math.abs(lx-3),Math.abs(ly-3));
+        on=(d!==2);
+      }else if((x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8)){
+        on=false;
+      }else{
+        on=((x*7+y*13+(x*y)%5)%3===0);
+      }
+      html+='<i style="background:'+(on?'#2B2520':'transparent')+'"></i>';
+    }
+    el.innerHTML=html;
+  }
+  drawQR(document.getElementById('qrBox'));
+  drawQR(document.getElementById('qrBox2'));
+
+  /* ---------- ESC 关闭二级页 ---------- */
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){
+      document.querySelectorAll('.ov.show').forEach(function(o){o.classList.remove('show')});
+      var app=document.getElementById('app');
+      if(app)setTimeout(function(){if(!document.querySelector('.ov.show'))app.classList.remove('ov-open')},320);
+    }
+  });
+})();
+</script>
+</body></html>

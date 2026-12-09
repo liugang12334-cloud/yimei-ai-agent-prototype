@@ -1,0 +1,2320 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>医美会员小程序 · C端客户</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{
+  --ink:#1D1A17;--ink2:#7A7169;--ink3:#A9A199;
+  --line:#EFEAE3;--line2:#F5F1EB;--bg:#F8F6F3;--card:#fff;
+  --gold:#B08D57;--gold-d:#8C6E3F;--gold-l:#D9BE93;--gold-bg:#FBF6EE;
+  --rose:#D3A196;--ok:#3F9C6B;--warn:#C08238;--danger:#C05A5A;
+  --sh:0 6px 20px rgba(60,45,30,.06);
+  --sh2:0 10px 30px rgba(60,45,30,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);background:radial-gradient(120% 90% at 50% 0%,#F2EDE5 0%,#E7E0D6 55%,#DED6CA 100%);
+  font-size:14px;overflow:hidden}
+::-webkit-scrollbar{width:0;height:0}
+i.fas,i.far{display:inline-block;font-style:normal}
+
+.mini-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 12px}
+.phone{position:relative;width:390px;max-width:100%;height:min(844px,calc(100vh - 48px));background:var(--bg);
+  border-radius:42px;border:9px solid #191614;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 30px 70px rgba(40,30,20,.32),inset 0 0 0 1px rgba(255,255,255,.06)}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:142px;height:24px;background:#191614;
+  border-bottom-left-radius:15px;border-bottom-right-radius:15px;z-index:60}
+.statusbar{height:42px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 24px 0;
+  font-size:12px;font-weight:700;color:var(--ink);background:transparent;z-index:50;letter-spacing:.2px}
+.statusbar .sb-icons{display:flex;align-items:center;gap:6px;font-size:11px}
+
+.app{flex:1;min-height:0;position:relative;background:var(--bg)}
+.app.ov-open .view{visibility:hidden}
+
+/* ---------- 视图 ---------- */
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:0 0 24px;display:none;-webkit-overflow-scrolling:touch}
+.view.active{display:block}
+.view[data-view="ai"]{padding:0}
+.view[data-view="ai"].active{display:flex;flex-direction:column}
+
+/* ---------- 通用 ---------- */
+.sec{margin:18px 16px 0}
+.sec-hd{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 10px}
+.sec-hd h3{margin:0;font-size:15px;font-weight:700;letter-spacing:.4px}
+.sec-hd h3 em{font-style:normal;color:var(--gold);font-size:10px;font-weight:600;margin-left:6px;letter-spacing:1.4px}
+.sec-hd a{font-size:11.5px;color:var(--ink3);display:flex;align-items:center;gap:3px;cursor:pointer}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh)}
+.muted{color:var(--ink2)}
+.tiny{font-size:11px}
+.btn{border:0;font-family:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:10px 18px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-gold{background:linear-gradient(135deg,#C9A56D,#A8814B);color:#fff;box-shadow:0 6px 16px rgba(176,141,87,.32)}
+.btn-line{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-sm{padding:7px 13px;font-size:12px}
+.btn-block{width:100%}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.2px}
+.tag-gold{background:var(--gold-bg);color:var(--gold-d)}
+.tag-ok{background:#EEF7F1;color:#2F7F55}
+.tag-warn{background:#FDF4E7;color:#9C6520}
+.tag-gray{background:#F3F1EE;color:#8C847C}
+.tag-dark{background:#25211D;color:#E8D3AE}
+
+/* ---------- 首页头部 ---------- */
+.home-hd{padding:14px 16px 0;display:flex;align-items:flex-start;justify-content:space-between}
+.store{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2)}
+.store b{color:var(--ink);font-size:12.5px;font-weight:600}
+.hi{margin-top:10px;font-size:23px;font-weight:800;letter-spacing:.6px;line-height:1.25}
+.hi span{color:var(--gold)}
+.hi-sub{margin-top:5px;font-size:11.5px;color:var(--ink3);letter-spacing:.6px}
+.hd-btn{width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;
+  align-items:center;justify-content:center;color:var(--ink);position:relative;cursor:pointer;box-shadow:var(--sh)}
+.hd-btn em{position:absolute;top:8px;right:9px;width:6px;height:6px;border-radius:50%;background:#C05A5A;border:1.5px solid #fff}
+
+/* ---------- 会员卡 ---------- */
+.mcard{position:relative;margin:14px 16px 0;border-radius:22px;padding:18px 18px 16px;overflow:hidden;
+  background:linear-gradient(135deg,#3B332B 0%,#221D18 58%,#302720 100%);color:#F1E3CB;
+  box-shadow:0 16px 34px rgba(34,29,24,.28);cursor:pointer}
+.mcard::after{content:"";position:absolute;right:-46px;top:-52px;width:168px;height:168px;border-radius:50%;
+  background:radial-gradient(circle,rgba(217,190,147,.34),rgba(217,190,147,0) 68%)}
+.mcard::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(217,190,147,.6),transparent)}
+.mc-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.mc-brand{font-size:9.5px;letter-spacing:2.2px;color:#B9A588;font-weight:600}
+.mc-lv{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#2A231C;
+  background:linear-gradient(135deg,#EBD3A9,#C9A56D);padding:3px 10px;border-radius:999px;letter-spacing:.5px}
+.mc-name{margin-top:12px;font-size:21px;font-weight:800;letter-spacing:2px;color:#F7EEDF;position:relative;z-index:2}
+.mc-no{margin-top:5px;font-size:10.5px;color:#9C9083;letter-spacing:.8px;position:relative;z-index:2}
+.mc-stats{margin-top:16px;padding-top:14px;border-top:1px solid rgba(217,190,147,.18);display:flex;
+  position:relative;z-index:2}
+.mc-stats>div{flex:1;text-align:center}
+.mc-stats>div+div{border-left:1px solid rgba(217,190,147,.14)}
+.mc-stats b{display:block;font-size:19px;font-weight:800;color:#F3E4C9;letter-spacing:.5px}
+.mc-stats span{display:block;margin-top:3px;font-size:10px;color:#9C9083;letter-spacing:.6px}
+
+/* ---------- 快捷入口 ---------- */
+.quick{display:flex;margin:16px 16px 0;padding:16px 6px;background:#fff;border-radius:18px;box-shadow:var(--sh)}
+.quick a{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink);cursor:pointer}
+.q-ico{width:44px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.quick a span{font-size:11px;color:var(--ink2);letter-spacing:.3px}
+.q1{background:#FBF3E8;color:#B0854C}
+.q2{background:#F3F1FA;color:#7C6EA8}
+.q3{background:#EEF7F3;color:#3F8E72}
+.q4{background:#FCF0EE;color:#C07E6E}
+
+/* ---------- 推荐项目 ---------- */
+.hscroll{display:flex;gap:11px;overflow-x:auto;padding:2px 16px 4px}
+.pcard{flex:none;width:146px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--sh);cursor:pointer}
+.pimg{height:96px;position:relative;display:flex;align-items:flex-end;padding:8px}
+.pimg .badge{position:absolute;top:8px;left:8px;font-size:9.5px;font-weight:700;color:#fff;
+  background:rgba(29,26,23,.5);padding:2px 7px;border-radius:999px}
+.pimg .pico{position:absolute;right:9px;bottom:4px;font-size:36px;color:rgba(255,255,255,.42);line-height:1}
+.p1{background:linear-gradient(150deg,#E9D3B8,#C9A47B)}
+.p2{background:linear-gradient(150deg,#CFE0E6,#9BBCC6)}
+.p3{background:linear-gradient(150deg,#E7D6DA,#C6A3AC)}
+.p4{background:linear-gradient(150deg,#DCD9E8,#AFA8C6)}
+.pinfo{padding:9px 10px 11px}
+.pinfo b{display:block;font-size:12.5px;font-weight:700;line-height:1.3}
+.pinfo .cat{font-size:10px;color:var(--ink3);margin-top:2px}
+.price{margin-top:7px;display:flex;align-items:baseline;gap:5px}
+.price em{font-style:normal;font-size:14px;font-weight:800;color:var(--gold-d)}
+.price s{font-size:10px;color:var(--ink3)}
+
+/* ---------- 疗程 / 预约 / 管家 ---------- */
+.course{padding:16px}
+.course-hd{display:flex;align-items:center;justify-content:space-between}
+.course-hd b{font-size:13.5px}
+.course-sub{font-size:10.5px;color:var(--ink3);margin-top:3px}
+.bar{height:6px;border-radius:99px;background:#F1ECE4;margin-top:13px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#D9BE93,#B08D57)}
+.bar-meta{display:flex;justify-content:space-between;margin-top:7px;font-size:10.5px;color:var(--ink2)}
+.dots{display:flex;gap:5px;margin-top:12px}
+.dots i{flex:1;height:4px;border-radius:99px;background:#EFE9E0}
+.dots i.on{background:var(--gold)}
+
+.appt{display:flex;align-items:center;gap:12px;padding:14px 15px;cursor:pointer}
+.appt-date{width:52px;flex:none;text-align:center;border-right:1px solid var(--line);padding-right:12px}
+.appt-date b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
+.appt-date span{font-size:10px;color:var(--ink3)}
+.appt-main{flex:1;min-width:0}
+.appt-main b{font-size:13px;display:block}
+.appt-main .m{font-size:10.5px;color:var(--ink3);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+
+.butler{display:flex;align-items:center;gap:12px;padding:14px 15px}
+.avatar{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,#D9BE93,#A8814B);letter-spacing:.5px}
+.butler .info{flex:1;min-width:0}
+.butler .info b{font-size:13px;display:flex;align-items:center;gap:6px}
+.butler .info .m{font-size:10.5px;color:var(--ink3);margin-top:4px}
+
+.foot-note{margin:22px 16px 0;text-align:center;font-size:10px;color:#B5ADA4;line-height:1.8;letter-spacing:.4px}
+
+/* ---------- 权益页 ---------- */
+.ph-hd{padding:16px 16px 0}
+.ph-hd h2{margin:0;font-size:21px;font-weight:800;letter-spacing:.8px}
+.ph-hd p{margin:6px 0 0;font-size:11.5px;color:var(--ink3);letter-spacing:.4px}
+
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.rcell{background:#fff;border-radius:15px;padding:13px 8px;text-align:center;box-shadow:var(--sh)}
+.rcell b{display:block;font-size:20px;font-weight:800;color:var(--gold-d);letter-spacing:.5px}
+.rcell b small{font-size:11px;font-weight:600;margin-left:1px}
+.rcell span{display:block;margin-top:4px;font-size:10px;color:var(--ink3)}
+
+.lv-list{display:flex;flex-direction:column;gap:9px}
+.lv-row{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:15px;background:#fff;box-shadow:var(--sh);border:1px solid transparent}
+.lv-row.on{border-color:var(--gold-l);background:linear-gradient(180deg,#FFFDF9,#FBF6EE)}
+.lv-row .lv-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.lv-row .lv-n{font-size:13px;font-weight:700;min-width:44px}
+.lv-row .lv-f{flex:1;min-width:0;font-size:10.5px;color:var(--ink2);line-height:1.5}
+.lv-row .tag{flex:none;white-space:nowrap;margin-left:8px}
+.lv-row .lv-f em{font-style:normal;color:var(--ink);font-weight:600}
+
+.plist{display:flex;flex-direction:column}
+.pitem{padding:14px 15px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:12px;cursor:pointer}
+.pitem:last-child{border-bottom:0}
+.pitem .pi-ico{width:38px;height:38px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;background:#FBF3E8;color:#B0854C}
+.pitem .pi-main{flex:1;min-width:0}
+.pitem .pi-main b{font-size:13px;display:block}
+.pitem .pi-main .pi-sub{font-size:10.5px;color:var(--ink3);margin-top:3px}
+.pitem .pi-bar{height:4px;border-radius:99px;background:#F1ECE4;margin-top:7px;overflow:hidden}
+.pitem .pi-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#D9BE93,#B08D57)}
+.pitem .pi-right{text-align:right;flex:none}
+.pitem .pi-right b{font-size:15px;color:var(--gold-d);font-weight:800}
+.pitem .pi-right span{display:block;font-size:9.5px;color:var(--ink3);margin-top:3px}
+
+.log{position:relative;padding-left:24px}
+.log::before{content:"";position:absolute;left:5px;top:6px;bottom:12px;width:1px;background:var(--line)}
+.log-i{position:relative;padding:0 0 16px}
+.log-i:last-child{padding-bottom:2px}
+.log-i::before{content:"";position:absolute;left:-23px;top:4px;width:9px;height:9px;border-radius:50%;
+  background:#fff;border:2px solid var(--gold-l)}
+.log-i.done::before{background:var(--gold);border-color:var(--gold)}
+.log-i .lt{font-size:10.5px;color:var(--ink3);letter-spacing:.4px}
+.log-i .lb{font-size:12.5px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.log-i .lm{font-size:10.5px;color:var(--ink2);margin-top:3px;line-height:1.6}
+
+.up-card{padding:16px;background:linear-gradient(135deg,#FBF6EE,#F5EEE1);border:1px solid #EFE3D0}
+.up-card b{font-size:13px}
+.up-card p{margin:5px 0 12px;font-size:11px;color:var(--ink2);line-height:1.65}
+
+/* ---------- AI ---------- */
+.ai-hd{flex:none;padding:14px 16px 12px;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;z-index:5}
+.ai-orb{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:16px;background:linear-gradient(135deg,#D9BE93,#A8814B);box-shadow:0 5px 14px rgba(176,141,87,.35)}
+.ai-hd .who{flex:1;min-width:0}
+.ai-hd .who b{font-size:14px;display:flex;align-items:center;gap:6px}
+.ai-hd .who .m{font-size:10.5px;color:var(--ink3);margin-top:3px;display:flex;align-items:center;gap:5px}
+.dot-on{width:6px;height:6px;border-radius:50%;background:#3F9C6B;display:inline-block}
+.chat-scroll{flex:1;min-height:0;overflow-y:auto;padding:16px 14px 6px;
+  background:linear-gradient(180deg,#FAF7F2,#F8F6F3 220px)}
+.day-sep{text-align:center;font-size:10px;color:#B5ADA4;margin:4px 0 14px;letter-spacing:.6px}
+.msg{display:flex;gap:8px;margin-bottom:14px;align-items:flex-start}
+.msg .mav{width:30px;height:30px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:13px;background:linear-gradient(135deg,#D9BE93,#A8814B);color:#fff}
+.msg>div{max-width:80%;min-width:0}
+.msg.me>div{display:flex;flex-direction:column;align-items:flex-end}
+.bub{max-width:100%;padding:11px 13px;border-radius:4px 14px 14px 14px;background:#fff;font-size:12.5px;line-height:1.7;
+  box-shadow:0 2px 10px rgba(60,45,30,.05);color:#2C2722}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bub{background:linear-gradient(135deg,#3B332B,#241F1A);color:#F2E7D5;border-radius:14px 4px 14px 14px}
+.mtime{font-size:9.5px;color:#BDB5AC;margin-top:5px;letter-spacing:.3px}
+.msg.me .mtime{text-align:right}
+.ai-tip{margin:0 0 14px 38px;font-size:9.5px;color:#B5ADA4;line-height:1.6}
+.chips{flex:none;display:flex;gap:7px;overflow-x:auto;padding:8px 14px 2px;background:#F8F6F3}
+.chip{flex:none;border:1px solid #EADFCC;background:#fff;color:var(--gold-d);border-radius:999px;
+  padding:7px 12px;font-size:11px;cursor:pointer;font-family:inherit}
+.chip:active{background:var(--gold-bg)}
+.chat-in{flex:none;padding:8px 14px 14px;background:#F8F6F3;display:flex;gap:8px;align-items:center}
+.chat-in input{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:999px;
+  padding:11px 15px;font-size:12.5px;font-family:inherit;color:var(--ink);outline:none}
+.chat-in input:focus{border-color:var(--gold-l)}
+.send{width:40px;height:40px;border-radius:50%;border:0;flex:none;color:#fff;font-size:14px;cursor:pointer;
+  background:linear-gradient(135deg,#C9A56D,#A8814B);box-shadow:0 6px 14px rgba(176,141,87,.35)}
+.send:active{transform:scale(.94)}
+
+/* ---------- 我的 ---------- */
+.me-hd{padding:18px 16px 0;display:flex;align-items:center;gap:13px}
+.me-av{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:21px;font-weight:700;color:#fff;background:linear-gradient(135deg,#D9BE93,#A8814B);
+  box-shadow:0 8px 18px rgba(176,141,87,.28);letter-spacing:1px}
+.me-info{flex:1;min-width:0}
+.me-info b{font-size:17px;letter-spacing:.6px;display:flex;align-items:center;gap:7px}
+.me-info .m{font-size:11px;color:var(--ink3);margin-top:5px;letter-spacing:.3px}
+.me-stats{display:flex;margin:16px 16px 0;background:#fff;border-radius:18px;padding:15px 0;box-shadow:var(--sh)}
+.me-stats>div{flex:1;text-align:center}
+.me-stats>div+div{border-left:1px solid var(--line2)}
+.me-stats b{display:block;font-size:18px;font-weight:800;letter-spacing:.3px}
+.me-stats span{display:block;font-size:10px;color:var(--ink3);margin-top:3px}
+
+.mlist{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--sh)}
+.mrow{display:flex;align-items:center;gap:12px;padding:14px 15px;border-bottom:1px solid var(--line2);cursor:pointer}
+.mrow:last-child{border-bottom:0}
+.mrow:active{background:#FCFAF7}
+.mrow .mi{width:32px;height:32px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px}
+.mrow .mt{flex:1;font-size:13px}
+.mrow .ms{font-size:10.5px;color:var(--ink3);margin-left:auto}
+.mrow .ar{color:#C9C1B8;font-size:11px;margin-left:8px}
+.mi-a{background:#FBF3E8;color:#B0854C}
+.mi-b{background:#F1F5F2;color:#4E8A6B}
+.mi-c{background:#F3F1FA;color:#7C6EA8}
+.mi-d{background:#FCF1EF;color:#BE7E6E}
+
+/* ---------- 底部导航 ---------- */
+.tabbar{flex:none;height:64px;display:flex;background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  padding:6px 0 4px;position:relative;z-index:40}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  font-size:10px;color:#A79F96;cursor:pointer;letter-spacing:.3px;position:relative}
+.tab i{font-size:18px}
+.tab.active{color:var(--ink);font-weight:700}
+.tab.ai{justify-content:flex-start}
+.tab.ai .orb{width:44px;height:44px;border-radius:50%;margin-top:-12px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:17px;background:linear-gradient(135deg,#DCC29A,#A8814B);
+  box-shadow:0 4px 10px rgba(176,141,87,.26);border:3px solid #fff;transition:transform .2s}
+.tab.ai>span:last-child{text-shadow:0 0 5px #fff,0 0 5px #fff}
+.tab.ai.active .orb{transform:translateY(-2px) scale(1.04)}
+
+/* ---------- 二级页 ---------- */
+.ov{position:absolute;left:0;right:0;bottom:0;top:42px;background:var(--bg);z-index:55;display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);visibility:hidden}
+.ov.show{transform:none;visibility:visible}
+.ov-hd{flex:none;height:50px;display:flex;align-items:center;padding:0 14px;gap:10px;background:#fff;border-bottom:1px solid var(--line)}
+.ov-hd .bk{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:var(--ink);font-size:15px;cursor:pointer;background:#F7F4EF}
+.ov-hd b{flex:1;text-align:center;font-size:15px;margin-right:32px}
+.ikbar{flex:none;display:flex;padding:11px 10px 9px;background:#fff;border-bottom:1px solid var(--line2)}
+.ikbar .iks{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9.5px;color:#A79F96;position:relative;letter-spacing:.2px}
+.ikbar .iks i{width:22px;height:22px;border-radius:50%;background:#F1ECE4;color:#A79F96;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;transition:.2s}
+.ikbar .iks::after{content:"";position:absolute;top:11px;left:50%;width:100%;height:1.5px;background:#EFE8DD;z-index:0}
+.ikbar .iks:last-child::after{display:none}
+.ikbar .iks.on i{background:var(--gold);color:#fff;box-shadow:0 3px 8px rgba(176,141,87,.3)}
+.ikbar .iks.on{color:var(--gold-d);font-weight:600}
+.ikbar .iks.done i{background:var(--gold-bg);color:var(--gold-d);border:1px solid var(--gold-l)}
+.ikstep{display:none}.ikstep.on{display:block}
+.iksec{font-size:11px;font-weight:700;color:var(--gold-d);margin:18px 0 10px;padding-left:8px;border-left:3px solid var(--gold);letter-spacing:.4px}
+.hxrow{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.hxrow span{flex:none;width:84px;font-size:11px;color:var(--ink2);letter-spacing:.2px}
+.hxrow .ipt{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 10px;font-size:11.5px;color:var(--ink);outline:none}
+.hxrow .ipt:focus{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(176,141,87,.1)}
+.hxrow .nx{flex:none;padding:7px 9px;border-radius:9px;background:#F7F4EF;color:#8A8178;font-size:10.5px;border:1px solid var(--line);cursor:pointer;font-weight:500}
+.ikgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 9px}
+.ikgrid .fld .ipt{padding:11px 11px;font-size:12px}
+.ikfoot{flex:none;display:flex;gap:9px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line2)}
+.ikfoot .btn{flex:1;height:46px}
+.ikfoot .btn[disabled]{opacity:.4}
+.ov-body{flex:1;overflow-y:auto;padding:14px 16px 22px}
+
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:11.5px;color:var(--ink2);margin-bottom:7px;letter-spacing:.3px}
+.fld .ipt{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:12px 13px;
+  font-size:13px;font-family:inherit;color:var(--ink);outline:none}
+.fld .ipt:focus{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(176,141,87,.1)}
+.fld textarea.ipt{min-height:78px;resize:none}
+.fld select.ipt{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#A9A199 50%),linear-gradient(135deg,#A9A199 50%,transparent 50%);
+  background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.pick-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.pick{flex:none;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;
+  font-size:12px;color:var(--ink2);cursor:pointer;font-family:inherit}
+.pick.on{border-color:var(--gold);background:var(--gold-bg);color:var(--gold-d);font-weight:600}
+
+.dt-hero{height:150px;border-radius:18px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:14px;color:#fff}
+.dt-hero b{font-size:18px;letter-spacing:.6px;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.dt-hero .st{position:absolute;top:12px;left:12px;background:rgba(29,26,23,.5);padding:3px 9px;border-radius:999px;
+  font-size:10px}
+.dt-hero .hero-ico{position:absolute;right:16px;bottom:14px;font-size:62px;color:rgba(255,255,255,.22);line-height:1}
+.dt-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line2);font-size:12.5px}
+.dt-row span{color:var(--ink2)}
+.dt-row b{font-weight:600}
+.flow{padding:4px 0}
+.flow-i{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.flow-i:last-child{padding-bottom:0}
+.flow-i .fd{width:10px;height:10px;border-radius:50%;flex:none;margin-top:5px;background:#fff;border:2px solid var(--gold-l);z-index:2}
+.flow-i.done .fd{background:var(--gold);border-color:var(--gold)}
+.flow-i.now .fd{background:#fff;border-color:var(--gold);box-shadow:0 0 0 4px rgba(176,141,87,.16)}
+.flow-i:not(:last-child)::before{content:"";position:absolute;left:4.5px;top:16px;bottom:0;width:1px;background:var(--line)}
+.flow-i .fc{flex:1}
+.flow-i .fc b{font-size:12.5px;display:block}
+.flow-i .fc .m{font-size:10.5px;color:var(--ink3);margin-top:4px;line-height:1.6}
+.flow-i .ft{margin-left:auto;font-size:10px;color:var(--ink3);flex:none;padding-top:2px}
+
+/* ---------- 订单 ---------- */
+.ord{background:#fff;border-radius:18px;box-shadow:var(--sh);margin-bottom:11px;overflow:hidden}
+.ord-hd{display:flex;align-items:center;gap:6px;padding:11px 15px;border-bottom:1px solid var(--line2);font-size:10.5px;color:var(--ink2)}
+.ord-hd i{font-size:10px;color:var(--gold)}
+.ord-hd .st{margin-left:auto;font-size:10.5px;font-weight:700}
+.ord-bd{display:flex;gap:11px;padding:13px 15px}
+.ord-th{width:60px;height:60px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:21px;color:rgba(255,255,255,.94)}
+.o1{background:linear-gradient(140deg,#E9D3B8,#C9A47B)}
+.o2{background:linear-gradient(140deg,#CFE0E6,#9BBCC6)}
+.o3{background:linear-gradient(140deg,#E7D6DA,#C6A3AC)}
+.o4{background:linear-gradient(140deg,#DCD9E8,#AFA8C6)}
+.ord-in{flex:1;min-width:0}
+.ord-in>b{font-size:13px;display:block;line-height:1.35}
+.ord-in .m{font-size:10.5px;color:var(--ink3);margin-top:4px;line-height:1.5}
+.ord-in .amt{margin-top:7px;font-size:15px;font-weight:800;color:var(--gold-d);letter-spacing:.2px}
+.ord-in .amt small{font-size:10px;font-weight:600;color:var(--ink3);margin-left:5px;text-decoration:line-through}
+.ord-ft{display:flex;align-items:center;gap:8px;padding:10px 15px 12px;border-top:1px solid var(--line2)}
+.ord-ft .sum{margin-right:auto;font-size:10.5px;color:var(--ink3);line-height:1.5}
+.ord-ft .btn{padding:7px 13px;font-size:11.5px}
+
+.cp{flex:none;width:216px;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:14px;display:flex;gap:11px}
+.cp-amt{width:62px;flex:none;text-align:center;border-right:1px dashed var(--line);padding-right:9px}
+.cp-amt b{font-size:21px;font-weight:800;color:var(--gold-d);letter-spacing:-.5px}
+.cp-amt b small{font-size:10px;font-weight:600;margin-left:1px}
+.cp-amt span{display:block;font-size:9px;color:var(--ink3);margin-top:3px}
+.cp-in{flex:1;min-width:0}
+.cp-in b{font-size:12px;display:block}
+.cp-in .m{font-size:9.5px;color:var(--ink3);margin-top:4px;line-height:1.55}
+.barcode{height:54px;border-radius:8px;background:repeating-linear-gradient(90deg,#2B2520 0 2px,transparent 2px 4px,#2B2520 4px 5px,transparent 5px 8px,#2B2520 8px 11px,transparent 11px 13px)}
+.bcode-no{text-align:center;font-size:11px;letter-spacing:3px;color:var(--ink2);margin-top:9px}
+.note{display:flex;gap:9px;padding:12px 14px;border-radius:15px;background:#FBF6EE;border:1px solid #EFE3D0;
+  font-size:11px;color:#8C6E3F;line-height:1.7}
+.note i{color:#B0854C;margin-top:2px}
+
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,10px);background:rgba(29,26,23,.92);
+  color:#fff;padding:10px 18px;border-radius:12px;font-size:12px;z-index:90;opacity:0;
+  transition:all .25s;pointer-events:none;max-width:80%;text-align:center;line-height:1.5}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+
+/* ---------- 登录层 ---------- */
+#auth{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;padding-top:42px;
+  background:linear-gradient(178deg,#FDFAF4 0%,#F8F3EA 36%,#EEE5D6 100%);
+  transition:opacity .3s,visibility .3s;overflow:hidden}
+#auth.hide{opacity:0;visibility:hidden;pointer-events:none}
+#auth::before{content:"";position:absolute;right:-74px;top:-46px;width:236px;height:236px;border-radius:50%;
+  background:radial-gradient(circle,rgba(217,190,147,.30),rgba(217,190,147,0) 70%);pointer-events:none}
+.a-panel{display:none;flex:1;min-height:0;flex-direction:column;position:relative}
+.a-panel.on{display:flex}
+.auth-top{flex:none;display:flex;justify-content:flex-end;padding:12px 16px 0}
+.auth-switch{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--gold-d);font-family:inherit;
+  background:rgba(255,255,255,.82);border:1px solid #EADFCC;padding:7px 12px;border-radius:999px;cursor:pointer;
+  box-shadow:0 2px 8px rgba(60,45,30,.05)}
+.auth-switch:active{background:var(--gold-bg)}
+.auth-body{flex:1;min-height:0;overflow-y:auto;padding:6px 26px 26px;display:flex;flex-direction:column}
+.brand-logo{width:56px;height:56px;border-radius:19px;display:flex;align-items:center;justify-content:center;
+  font-size:23px;color:#fff;background:linear-gradient(135deg,#DCC29A,#A8814B);box-shadow:0 10px 24px rgba(176,141,87,.32)}
+.brand-logo.dark{background:linear-gradient(135deg,#4A4038,#241F1A);box-shadow:0 10px 24px rgba(36,31,26,.28)}
+.brand h1{margin:17px 0 0;font-size:24px;font-weight:800;letter-spacing:1px;line-height:1.32}
+.brand h1 em{font-style:normal;color:var(--gold)}
+.brand p{margin:7px 0 0;font-size:11px;color:var(--ink3);letter-spacing:1.2px}
+.auth-form{margin-top:24px}
+.a-fld{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:0 14px;height:52px;margin-bottom:11px;transition:border-color .2s,box-shadow .2s}
+.a-fld:focus-within{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(176,141,87,.1)}
+.a-fld>i{font-size:13px;color:#B8AFA5;width:15px;text-align:center;flex:none}
+.a-fld input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:15px;font-family:inherit;
+  color:var(--ink);letter-spacing:.8px}
+.a-fld input::placeholder{color:#C2BAB0;font-size:12.5px;letter-spacing:0}
+.a-fld .vbtn{flex:none;border:0;border-left:1px solid var(--line);background:transparent;color:var(--gold-d);
+  font-size:11.5px;font-weight:600;font-family:inherit;cursor:pointer;padding:6px 0 6px 12px;white-space:nowrap}
+.a-fld .vbtn:disabled{color:#C3BBB1}
+.a-agree{display:flex;align-items:flex-start;gap:7px;margin:6px 2px 16px;font-size:10.5px;color:var(--ink2);line-height:1.7}
+.a-agree .bx{width:15px;height:15px;border-radius:5px;border:1.5px solid #D8CFC3;flex:none;margin-top:1px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:8px;color:transparent;transition:.15s}
+.a-agree .bx.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.a-agree em{font-style:normal;color:var(--gold-d)}
+.btn-login{width:100%;height:50px;border-radius:14px;font-size:15px;letter-spacing:2px;font-weight:700}
+.auth-alt{margin-top:18px;text-align:center}
+.auth-alt .or{display:flex;align-items:center;gap:10px;font-size:10px;color:#C0B8AE;letter-spacing:1px}
+.auth-alt .or::before,.auth-alt .or::after{content:"";flex:1;height:1px;background:#E7DFD3}
+.wx-btn{margin:13px auto 0;width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:#3F9C6B;font-size:17px;cursor:pointer;box-shadow:var(--sh)}
+.auth-quote{flex:1;min-height:50px;display:flex;flex-direction:column;justify-content:center;padding:10px 2px 0}
+.auth-quote p{margin:0;font-size:14.5px;line-height:2;color:#B4A794;letter-spacing:2.6px}
+.auth-quote .qsub{margin-top:9px;font-size:9.5px;color:#C6BBAA;letter-spacing:1.2px}
+.auth-trust{display:flex;margin-top:0;padding:10px 0 0}
+.auth-trust>div{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-size:9.5px;color:#A99C88;letter-spacing:.4px}
+.auth-trust i{font-size:15px;color:#C4B49B}
+.auth-foot{margin-top:14px;padding-top:0;text-align:center;font-size:9.5px;color:#B5ADA4;line-height:1.9;letter-spacing:.4px}
+.a-demo{margin-top:12px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.68);border:1px dashed #E3D6C2;
+  font-size:10px;color:#A08D74;line-height:1.75;letter-spacing:.2px}
+
+/* ---------- 管家移动端 ---------- */
+#btlApp{display:none;flex:1;min-height:0;position:relative;background:var(--bg)}
+#btlApp.on{display:flex;flex-direction:column}
+#btlApp .view{bottom:62px}
+#btlApp .ov{top:0}
+#btlApp.ov-open .view{visibility:hidden}
+.bhd{padding:16px 16px 0;display:flex;align-items:center;gap:11px}
+.bav{width:42px;height:42px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#4A4038,#241F1A);letter-spacing:.5px}
+.bhd .bt{flex:1;min-width:0}
+.bhd .bt b{font-size:16px;display:flex;align-items:center;gap:6px}
+.bhd .bt .m{font-size:10.5px;color:var(--ink3);margin-top:4px;letter-spacing:.3px}
+.bkpi{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 16px 0}
+.bkpi .k{position:relative;background:#fff;border-radius:16px;padding:13px 14px 12px;box-shadow:var(--sh);
+  overflow:hidden;cursor:pointer}
+.bkpi .k::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--gold-l)}
+.bkpi .k.warn::before{background:#D9A05B}
+.bkpi .k.danger::before{background:#C05A5A}
+.bkpi .k b{display:block;font-size:24px;font-weight:800;letter-spacing:-.6px;line-height:1}
+.bkpi .k b small{font-size:10.5px;font-weight:600;color:var(--ink3);margin-left:3px;letter-spacing:0}
+.bkpi .k span{display:block;margin-top:6px;font-size:10.5px;color:var(--ink2);letter-spacing:.2px}
+.bkpi .k em{position:absolute;right:12px;top:13px;font-size:11px;color:#DED5C7;font-style:normal}
+.brow{display:flex;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line2);cursor:pointer}
+.brow:last-child{border-bottom:0}
+.brow:active{background:#FCFAF7}
+.brow .tm{width:46px;flex:none;text-align:center;padding-top:1px}
+.brow .tm b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.3px}
+.brow .tm span{display:block;font-size:9px;color:var(--ink3);margin-top:3px}
+.brow .tm span.ok{color:#3F9C6B}
+.brow .tm span.wa{color:#C08238}
+.brow .bi{flex:1;min-width:0}
+.brow .bi>b{font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.brow .bi .m{font-size:10.5px;color:var(--ink3);margin-top:5px;line-height:1.65}
+.brow .ar{align-self:center;color:#C9C1B8;font-size:11px;flex:none}
+.brisk{display:flex;gap:9px;padding:11px 14px;border-bottom:1px solid var(--line2);font-size:11.5px;line-height:1.6}
+.brisk:last-child{border-bottom:0}
+.brisk .rd{width:6px;height:6px;border-radius:50%;flex:none;margin-top:6px}
+.brisk.red .rd{background:#C05A5A}
+.brisk.amber .rd{background:#D9A05B}
+.brisk.blue .rd{background:#8AA3C4}
+.brisk b{font-weight:600}
+.brisk .m{color:var(--ink3);font-size:10.5px;margin-top:2px}
+.bqa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bqa a{background:#fff;border-radius:15px;box-shadow:var(--sh);padding:13px 3px;display:flex;flex-direction:column;
+  align-items:center;gap:6px;cursor:pointer;font-size:10px;color:var(--ink2);white-space:nowrap}
+.bqa a i{font-size:15px;color:var(--gold-d)}
+.bcard{margin-bottom:11px;overflow:hidden}
+.bcard-hd{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line2);font-size:11px;color:var(--ink2)}
+.bcard-hd b{font-size:12.5px;color:var(--ink);font-weight:700}
+.bcard-hd .st{margin-left:auto;font-size:10.5px;font-weight:700}
+.bcard-bd{padding:6px 14px 4px}
+.bcard-ft{display:flex;gap:8px;padding:10px 14px 12px;border-top:1px solid var(--line2);justify-content:flex-end}
+.bcard-ft .btn{padding:7px 14px;font-size:11.5px}
+.bstat{display:flex;margin:14px 16px 0;background:#fff;border-radius:16px;padding:14px 0;box-shadow:var(--sh)}
+.bstat>div{flex:1;text-align:center}
+.bstat>div+div{border-left:1px solid var(--line2)}
+.bstat b{display:block;font-size:18px;font-weight:800}
+.bstat span{display:block;font-size:9.5px;color:var(--ink3);margin-top:3px}
+.btabbar{flex:none;height:62px;margin-top:auto;display:flex;background:rgba(255,255,255,.98);
+  border-top:1px solid var(--line);padding:6px 0 4px;position:relative;z-index:40}
+.btab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;
+  color:#A79F96;cursor:pointer;letter-spacing:.3px}
+.btab i{font-size:17px}
+.btab.active{color:var(--gold-d);font-weight:700}
+
+@media(max-width:520px){
+  .mini-page{padding:0}
+  .phone{border:0;border-radius:0;width:100%;height:100vh;box-shadow:none}
+  .notch{display:none}
+  .statusbar{display:none}
+  .home-hd{padding-top:22px}
+  .ph-hd{padding-top:24px}
+  .me-hd{padding-top:26px}
+  .ai-hd{padding-top:20px}
+  .tabbar{height:calc(64px + env(safe-area-inset-bottom));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  #auth{padding-top:0}
+  .ov{top:0}
+  .auth-body{padding-top:calc(10px + env(safe-area-inset-top))}
+  .bhd{padding-top:24px}
+  .btabbar{height:calc(62px + env(safe-area-inset-bottom));padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  #btlApp .view{bottom:calc(62px + env(safe-area-inset-bottom))}
+}
+</style></head><body>
+<div class="mini-page"><div class="phone">
+<div class="notch"></div>
+<div class="statusbar"><span class="sb-time">9:41</span><span class="sb-icons"><i class="fas fa-signal"></i><i class="fas fa-wifi"></i><i class="fas fa-battery-full"></i></span></div>
+
+
+<!-- ================= 登录层 ================= -->
+<div id="auth">
+
+  <!-- 会员登录 -->
+  <div class="a-panel on" id="pMember">
+    <div class="auth-top">
+      <button class="auth-switch" onclick="switchAuth('butler')"><i class="fas fa-user-tie"></i> 管家登录</button>
+    </div>
+    <div class="auth-body">
+      <div class="brand">
+        <div class="brand-logo"><i class="fas fa-gem"></i></div>
+        <h1>欢迎回来，<br>这里是<em>你的美学空间</em></h1>
+        <p>YI MEI · MEMBER</p>
+      </div>
+
+      <div class="auth-form">
+        <div class="a-fld">
+          <i class="fas fa-mobile-screen"></i>
+          <input id="lgPhone" type="tel" maxlength="11" placeholder="请输入手机号" value="13800138000">
+        </div>
+        <div class="a-fld">
+          <i class="fas fa-shield-halved"></i>
+          <input id="lgCode" type="tel" maxlength="6" placeholder="请输入验证码" value="123456">
+          <button class="vbtn" id="codeBtn" onclick="sendCode()">获取验证码</button>
+        </div>
+
+        <div class="a-agree">
+          <span class="bx" id="agreeBox" onclick="this.classList.toggle('on')"><i class="fas fa-check"></i></span>
+          <div>我已阅读并同意<em>《用户服务协议》</em>与<em>《隐私政策》</em>，授权为诊疗目的采集与使用我的信息。</div>
+        </div>
+
+        <button class="btn btn-gold btn-login" onclick="memberLogin()">登 录</button>
+
+        <div class="a-demo">演示：手机号任意 11 位，验证码 <b>123456</b>；需勾选协议后可登录。</div>
+      </div>
+
+      <div class="auth-alt">
+        <div class="or">其他方式</div>
+        <div class="wx-btn" onclick="toast('微信一键登录（演示未接入）')"><i class="fab fa-weixin"></i></div>
+      </div>
+
+      <div class="auth-quote">
+        <p>让每一次改变<br>都被认真对待</p>
+        <div class="qsub">深圳南山旗舰店 · 09:00–21:00</div>
+      </div>
+
+      <div class="auth-trust">
+        <div><i class="fas fa-certificate"></i><span>正品可溯源</span></div>
+        <div><i class="fas fa-user-doctor"></i><span>执业医师面诊</span></div>
+        <div><i class="fas fa-lock"></i><span>隐私加密存储</span></div>
+      </div>
+
+      <div class="auth-foot">未注册手机号验证后将自动创建账号<br>医美项目存在个体差异，具体方案以医师面诊评估为准</div>
+    </div>
+  </div>
+
+  <!-- 管家登录 -->
+  <div class="a-panel" id="pButler">
+    <div class="auth-top">
+      <button class="auth-switch" onclick="switchAuth('member')"><i class="fas fa-chevron-left" style="font-size:9px"></i> 会员登录</button>
+    </div>
+    <div class="auth-body">
+      <div class="brand">
+        <div class="brand-logo dark"><i class="fas fa-user-tie"></i></div>
+        <h1>管家工作台</h1>
+        <p>BUTLER · 移动端</p>
+      </div>
+
+      <div class="auth-form">
+        <div class="a-fld">
+          <i class="fas fa-user"></i>
+          <input id="btUser" type="text" placeholder="请输入管家账号" value="li" autocomplete="off">
+        </div>
+        <div class="a-fld">
+          <i class="fas fa-lock"></i>
+          <input id="btPwd" type="password" placeholder="请输入登录密码" value="123456">
+        </div>
+
+        <div class="a-agree" style="margin-top:2px">
+          <span class="bx on"><i class="fas fa-check"></i></span>
+          <div>登录即代表你已接受《员工账号使用规范》，健康与美学档案查阅将记录操作人与时间。</div>
+        </div>
+
+        <button class="btn btn-dark btn-login" onclick="butlerLogin()">登 录</button>
+
+        <div class="a-demo">演示账号 <b>li</b> / 密码 <b>123456</b>。管家端仅开放移动场景操作，等级、权限、财务等配置请在 PC 后台处理。</div>
+      </div>
+
+      <div class="auth-quote">
+        <p>把每一次接待<br>做成信任的开始</p>
+        <div class="qsub">深圳南山旗舰店 · 管家移动端</div>
+      </div>
+
+      <div class="auth-trust">
+        <div><i class="fas fa-id-badge"></i><span>员工实名账号</span></div>
+        <div><i class="fas fa-fingerprint"></i><span>操作全程留痕</span></div>
+        <div><i class="fas fa-shield-halved"></i><span>客户数据加密</span></div>
+      </div>
+
+      <div class="auth-foot">账号由门店管理员在 PC 后台「系统管理 · 用户管理」中开通<br>如忘记密码请联系门店管理员重置</div>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+
+<!-- ================= 首页 ================= -->
+<div class="view active" data-view="home">
+  <div class="home-hd">
+    <div>
+      <div class="store"><i class="fas fa-location-dot" style="color:var(--gold)"></i> <b>深圳南山旗舰店</b> <i class="fas fa-chevron-down" style="font-size:8px;color:#C9C1B8"></i></div>
+      <div class="hi">晚上好，<span>晚晴</span></div>
+      <div class="hi-sub">今日宜 · 好好爱自己</div>
+    </div>
+    <div class="hd-btn" onclick="toast('暂无新消息')"><i class="fas fa-bell"></i><em></em></div>
+  </div>
+
+  <div class="mcard" onclick="go('rights')">
+    <div class="mc-top">
+      <span class="mc-brand">YI MEI · MEMBER</span>
+      <span class="mc-lv"><i class="fas fa-gem" style="font-size:9px"></i> 钻石会员</span>
+    </div>
+    <div class="mc-name">林晚晴</div>
+    <div class="mc-no">NO. M2026001 &nbsp;·&nbsp; 有效期至 2028-01-11</div>
+    <div class="mc-stats">
+      <div><b>2</b><span>免费项目</span></div>
+      <div><b>3</b><span>高端礼遇</span></div>
+      <div><b>18</b><span>剩余次数</span></div>
+    </div>
+  </div>
+
+  <div class="quick">
+    <a onclick="openOv('ovBook')"><span class="q-ico q1"><i class="fas fa-calendar-check"></i></span><span>在线预约</span></a>
+    <a onclick="openOv('ovProjects')"><span class="q-ico q2"><i class="fas fa-layer-group"></i></span><span>我的项目</span></a>
+    <a onclick="openOv('ovRecovery')"><span class="q-ico q3"><i class="fas fa-heart-pulse"></i></span><span>术后恢复</span></a>
+    <a onclick="go('rights')"><span class="q-ico q4"><i class="fas fa-gift"></i></span><span>权益礼遇</span></a>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>为你推荐 <em>SELECTED</em></h3><a onclick="toast('更多项目敬请期待')">全部 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+  </div>
+  <div class="hscroll">
+    <div class="pcard" onclick="openProj('热玛吉 FLX 面部')">
+      <div class="pimg p1"><span class="badge">抗衰 TOP1</span><i class="fas fa-wand-magic-sparkles pico"></i></div>
+      <div class="pinfo"><b>热玛吉 FLX 面部</b><div class="cat">紧致提拉 · 60min</div>
+        <div class="price"><em>¥8,820</em><s>¥9,800</s></div></div>
+    </div>
+    <div class="pcard" onclick="openProj('水光补水')">
+      <div class="pimg p2"><span class="badge">会员免费</span><i class="fas fa-droplet pico"></i></div>
+      <div class="pinfo"><b>水光补水</b><div class="cat">深层补水 · 40min</div>
+        <div class="price"><em>¥1,152</em><s>¥1,280</s></div></div>
+    </div>
+    <div class="pcard" onclick="openProj('超声炮 · 全脸')">
+      <div class="pimg p3"><span class="badge">新品</span><i class="fas fa-water pico"></i></div>
+      <div class="pinfo"><b>超声炮 · 全脸</b><div class="cat">轮廓提升 · 50min</div>
+        <div class="price"><em>¥6,120</em><s>¥6,800</s></div></div>
+    </div>
+    <div class="pcard" onclick="openProj('光子嫩肤')">
+      <div class="pimg p4"><span class="badge">焕亮</span><i class="fas fa-sun pico"></i></div>
+      <div class="pinfo"><b>光子嫩肤</b><div class="cat">提亮肤色 · 30min</div>
+        <div class="price"><em>¥882</em><s>¥980</s></div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>疗程进行中</h3><a onclick="openOv('ovRecovery')">恢复记录 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+    <div class="card course">
+      <div class="course-hd">
+        <div><b>热玛吉 FLX 面部</b><div class="course-sub">李医生 · 第 4 / 6 次 · 下次 12-24</div></div>
+        <span class="tag tag-gold">进行中</span>
+      </div>
+      <div class="bar"><i style="width:66%"></i></div>
+      <div class="bar-meta"><span>已完成 66%</span><span>预计 2027-02 完成</span></div>
+      <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>最近预约</h3><a onclick="openOv('ovBook')">全部 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+    <div class="card appt" onclick="openOv('ovBook')">
+      <div class="appt-date"><b>12-09</b><span>周三</span></div>
+      <div class="appt-main">
+        <b>水光补水</b>
+        <div class="m"><span>14:30-15:30</span><span>李医生</span><span>南山旗舰店</span></div>
+      </div>
+      <span class="tag tag-warn">待确认</span>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>专属管家</h3></div>
+    <div class="card butler">
+      <div class="avatar">李</div>
+      <div class="info">
+        <b>李管家 <span class="tag tag-ok" style="font-size:9.5px">在线</span></b>
+        <div class="m">一对一服务 · 09:00-21:00</div>
+      </div>
+      <button class="btn btn-line btn-sm" onclick="toast('已发起与管家的会话')">联系她</button>
+    </div>
+  </div>
+
+  <div class="foot-note">医美项目存在个体差异，具体方案以医师面诊评估为准<br>AI 内容由智能助手生成，不构成医疗诊断</div>
+</div>
+
+<!-- ================= 会员权益 ================= -->
+<div class="view" data-view="rights">
+  <div class="ph-hd"><h2>会员权益</h2><p>钻石会员 · 有效期至 2028-01-11</p></div>
+
+  <div class="mcard" style="margin-top:14px">
+    <div class="mc-top">
+      <span class="mc-brand">CURRENT LEVEL</span>
+      <span class="mc-lv"><i class="fas fa-gem" style="font-size:9px"></i> 钻石</span>
+    </div>
+    <div class="mc-name" style="font-size:18px">林晚晴 · 钻石会员</div>
+    <div class="mc-no">权益版本 V2.1 &nbsp;·&nbsp; 年费 ¥30,000 / 3 年</div>
+    <div class="mc-stats">
+      <div><b>2</b><span>免费项目</span></div>
+      <div><b>3</b><span>高端礼遇</span></div>
+      <div><b>18</b><span>剩余次数</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>权益概览</h3></div>
+    <div class="rgrid">
+      <div class="rcell"><b>2<small>次</small></b><span>年度免费项目</span></div>
+      <div class="rcell"><b>3<small>次</small></b><span>高端礼遇</span></div>
+      <div class="rcell"><b>9<small>折</small></b><span>全项目折扣</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>等级权益</h3><a onclick="openOv('ovUpgrade')">升级 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+    <div class="lv-list">
+      <div class="lv-row">
+        <span class="lv-dot" style="background:#9AA5B1"></span>
+        <span class="lv-n">铂金</span>
+        <span class="lv-f">¥9,800/年 · <em>9 折</em> · 生日礼 · 普通通道</span>
+      </div>
+      <div class="lv-row on">
+        <span class="lv-dot" style="background:var(--gold)"></span>
+        <span class="lv-n">钻石</span>
+        <span class="lv-f"><em>免费项目 2 次</em> · 优先预约 · 管家 1v1</span>
+        <span class="tag tag-gold" style="margin-left:auto">当前</span>
+      </div>
+      <div class="lv-row">
+        <span class="lv-dot" style="background:#2B2520"></span>
+        <span class="lv-n">黑钻</span>
+        <span class="lv-f"><em>全项目 8 折</em> · 不限次优先 · 专家面诊 · 家庭圈层</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>我的项目权益</h3><a onclick="openOv('ovProjects')">全部 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+    <div class="card plist">
+      <div class="pitem" onclick="openOv('ovProjects')">
+        <span class="pi-ico"><i class="fas fa-wand-magic-sparkles"></i></span>
+        <div class="pi-main"><b>热玛吉 FLX 面部</b>
+          <div class="pi-sub">有效期至 2027-06-30</div>
+          <div class="pi-bar"><i style="width:66%"></i></div>
+        </div>
+        <div class="pi-right"><b>2<small style="font-size:10px">次</small></b><span>剩余 3 次</span></div>
+      </div>
+      <div class="pitem" onclick="openOv('ovProjects')">
+        <span class="pi-ico" style="background:#EEF4F7;color:#5A8FA3"><i class="fas fa-droplet"></i></span>
+        <div class="pi-main"><b>水光补水</b>
+          <div class="pi-sub">有效期至 2027-03-18</div>
+          <div class="pi-bar"><i style="width:66%"></i></div>
+        </div>
+        <div class="pi-right"><b>4<small style="font-size:10px">次</small></b><span>剩余 6 次</span></div>
+      </div>
+      <div class="pitem">
+        <span class="pi-ico" style="background:#F5F3F1;color:#A9A199"><i class="fas fa-sun"></i></span>
+        <div class="pi-main"><b>光子嫩肤</b>
+          <div class="pi-sub">已于 2026-11-20 过期</div>
+          <div class="pi-bar"><i style="width:0%"></i></div>
+        </div>
+        <div class="pi-right"><b style="color:#A9A199">0<small style="font-size:10px">次</small></b><span>已用完</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>权益使用记录</h3></div>
+    <div class="card" style="padding:16px 16px 4px">
+      <div class="log">
+        <div class="log-i done">
+          <div class="lt">2026-12-07</div>
+          <div class="lb">免费项目 · 水光补水 <span class="tag tag-ok">已核销</span></div>
+          <div class="lm">南山旗舰店 · 经办 李医生 · 权益价值 ¥1,280</div>
+        </div>
+        <div class="log-i done">
+          <div class="lt">2026-11-28</div>
+          <div class="lb">高端礼遇 · 专家面诊 <span class="tag tag-ok">已核销</span></div>
+          <div class="lm">南山旗舰店 · 张主任 · 权益价值 ¥1,200</div>
+        </div>
+        <div class="log-i">
+          <div class="lt">待使用</div>
+          <div class="lb">高端礼遇 · 术后修护套装 <span class="tag tag-warn">待核销</span></div>
+          <div class="lm">有效期至 2027-06-30 · 到店出示会员码核销</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="card up-card">
+      <b>升级黑钻，全项目 8 折</b>
+      <p>补差价 ¥68,000，享不限次优先通道、专家面诊与家庭圈层服务。</p>
+      <button class="btn btn-gold btn-block btn-sm" onclick="openOv('ovUpgrade')">了解升级权益</button>
+    </div>
+  </div>
+  <div class="foot-note">权益按核销当时的等级配置留档<br>后续配置升版不影响历史记录</div>
+</div>
+
+<!-- ================= AI 小美 ================= -->
+<div class="view" data-view="ai">
+  <div class="ai-hd">
+    <div class="ai-orb"><i class="fas fa-wand-magic-sparkles"></i></div>
+    <div class="who">
+      <b>AI 小美 <span class="tag tag-gold" style="font-size:9px">AI 生成</span></b>
+      <div class="m"><span class="dot-on"></span> 在线 · 24 小时秒回 · 可随时转人工</div>
+    </div>
+    <button class="btn btn-line btn-sm" onclick="toast('已为你转接人工管家，请稍候')">转人工</button>
+  </div>
+
+  <div class="chat-scroll" id="chatScroll">
+    <div class="day-sep">今天 21:12</div>
+    <div class="msg">
+      <div class="mav"><i class="fas fa-wand-magic-sparkles"></i></div>
+      <div>
+        <div class="bub">晚上好晚晴，我是 AI 小美。<br>项目原理、恢复期、术后护理、预约改期都可以问我；涉及方案与疗效，我会帮你转接医师面诊。</div>
+        <div class="mtime">21:12</div>
+      </div>
+    </div>
+    <div class="ai-tip">AI 生成内容 · 不构成医疗诊断</div>
+
+    <div class="msg me">
+      <div><div class="bub">热玛吉做完恢复期多久？</div><div class="mtime">21:13</div></div>
+    </div>
+
+    <div class="msg">
+      <div class="mav"><i class="fas fa-wand-magic-sparkles"></i></div>
+      <div>
+        <div class="bub">热玛吉属于非侵入式射频项目，多数人治疗后 1–3 天会有轻微泛红、紧绷感，约 1–2 周逐步恢复自然。<br>你本次是第 4 次治疗，前 3 次恢复记录都正常，这次按同样护理节奏即可。</div>
+        <div class="mtime">21:13</div>
+      </div>
+    </div>
+    <div class="ai-tip">以上为通用护理知识，具体以医师面诊评估为准</div>
+  </div>
+
+  <div class="chips">
+    <button class="chip" onclick="ask('我适合做水光吗？')">我适合做水光吗？</button>
+    <button class="chip" onclick="ask('术后红肿正常吗？')">术后红肿正常吗？</button>
+    <button class="chip" onclick="ask('帮我改约时间')">帮我改约时间</button>
+    <button class="chip" onclick="ask('我的权益还能用几次？')">权益还能用几次？</button>
+  </div>
+  <div class="chat-in">
+    <input id="chatInput" placeholder="和小美说点什么…" onkeydown="if(event.key==='Enter')ask(this.value)">
+    <button class="send" onclick="ask(document.getElementById('chatInput').value)"><i class="fas fa-arrow-up"></i></button>
+  </div>
+</div>
+
+<!-- ================= 订单 ================= -->
+<div class="view" data-view="orders">
+  <div class="ph-hd"><h2>我的订单</h2><p>消费与核销记录 · 支持改约、退款与开票</p></div>
+
+  <div class="sec" style="margin-top:14px">
+    <div class="rgrid">
+      <div class="rcell"><b>2<small>单</small></b><span>待服务</span></div>
+      <div class="rcell"><b>1<small>单</small></b><span>服务中</span></div>
+      <div class="rcell"><b>6<small>张</small></b><span>可用卡券</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="pick-row">
+      <button class="pick on" onclick="pickOne(this)">全部</button>
+      <button class="pick" onclick="pickOne(this)">待付款</button>
+      <button class="pick" onclick="pickOne(this)">待服务</button>
+      <button class="pick" onclick="pickOne(this)">服务中</button>
+      <button class="pick" onclick="pickOne(this)">已完成</button>
+      <button class="pick" onclick="pickOne(this)">退款/售后</button>
+    </div>
+  </div>
+
+  <div class="sec" style="margin-top:14px">
+    <div class="ord" onclick="openOv('ovOrder')">
+      <div class="ord-hd"><i class="fas fa-store"></i>南山旗舰店<span class="st" style="color:#9C6520">待服务</span></div>
+      <div class="ord-bd">
+        <div class="ord-th o1"><i class="fas fa-wand-magic-sparkles"></i></div>
+        <div class="ord-in">
+          <b>热玛吉 FLX 面部</b>
+          <div class="m">单次 · 全脸 · 含术后修复<br>预约 12-12 14:30 · 管家 小雨</div>
+          <div class="amt">¥8,820<small>¥9,800</small></div>
+        </div>
+      </div>
+      <div class="ord-ft">
+        <span class="sum">实付 ¥8,820 · 会员折扣 −¥980</span>
+        <button class="btn btn-line btn-sm" onclick="event.stopPropagation();openOv('ovOrder')">核销码</button>
+        <button class="btn btn-gold btn-sm" onclick="event.stopPropagation();toast('改约申请已提交，管家将在 2 小时内确认')">改约</button>
+      </div>
+    </div>
+
+    <div class="ord" onclick="openOv('ovOrder')">
+      <div class="ord-hd"><i class="fas fa-store"></i>宝安中心店<span class="st" style="color:#2F7F55">服务中</span></div>
+      <div class="ord-bd">
+        <div class="ord-th o2"><i class="fas fa-droplet"></i></div>
+        <div class="ord-in">
+          <b>水光补水 · 3 次疗程</b>
+          <div class="m">已核销 1/3 · 下次 12-19<br>疗程卡 · 有效期至 2027-06-30</div>
+          <div class="amt">¥3,600</div>
+        </div>
+      </div>
+      <div class="ord-ft">
+        <span class="sum">剩余 2 次 · 到期前 30 天提醒</span>
+        <button class="btn btn-line btn-sm" onclick="event.stopPropagation();openOv('ovRecovery')">术后记录</button>
+        <button class="btn btn-gold btn-sm" onclick="event.stopPropagation();openProj('水光补水')">再买一次</button>
+      </div>
+    </div>
+
+    <div class="ord" onclick="openOv('ovOrder')">
+      <div class="ord-hd"><i class="fas fa-store"></i>南山旗舰店<span class="st" style="color:#8C847C">已完成</span></div>
+      <div class="ord-bd">
+        <div class="ord-th o3"><i class="fas fa-sun"></i></div>
+        <div class="ord-in">
+          <b>光子嫩肤 · 全脸</b>
+          <div class="m">11-18 到院 · 医师 陈医生<br>已评价 5 星 · 积分 +168</div>
+          <div class="amt">¥1,680</div>
+        </div>
+      </div>
+      <div class="ord-ft">
+        <span class="sum">已开票 · 电子发票可在发票管理下载</span>
+        <button class="btn btn-line btn-sm" onclick="event.stopPropagation();toast('电子发票已发送至绑定邮箱')">发票</button>
+        <button class="btn btn-gold btn-sm" onclick="event.stopPropagation();openProj('光子嫩肤')">再买一次</button>
+      </div>
+    </div>
+
+    <div class="ord" onclick="openOv('ovOrder')">
+      <div class="ord-hd"><i class="fas fa-store"></i>南山旗舰店<span class="st" style="color:#B0554F">退款中</span></div>
+      <div class="ord-bd">
+        <div class="ord-th o4"><i class="fas fa-rotate-left"></i></div>
+        <div class="ord-in">
+          <b>超声炮 · 全脸（定金）</b>
+          <div class="m">11-30 申请退款 · 原路退回<br>预计 3 个工作日到账</div>
+          <div class="amt">¥2,000</div>
+        </div>
+      </div>
+      <div class="ord-ft">
+        <span class="sum">退款进度：门店已确认，待财务打款</span>
+        <button class="btn btn-line btn-sm" onclick="event.stopPropagation();toast('退款预计 3 个工作日到账，可联系管家加急')">退款进度</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><h3>我的卡券 <em>COUPON</em></h3><a onclick="openOv('ovCoupon')">全部 6 张 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+  </div>
+  <div class="hscroll">
+    <div class="cp" onclick="openOv('ovCoupon')">
+      <div class="cp-amt"><b>200<small>元</small></b><span>无门槛</span></div>
+      <div class="cp-in"><b>会员专属券</b><div class="m">有效期至 2027-03-31<br>全项目可用</div></div>
+    </div>
+    <div class="cp" onclick="openOv('ovCoupon')">
+      <div class="cp-amt"><b>8.5<small>折</small></b><span>抗衰</span></div>
+      <div class="cp-in"><b>面部抗衰折扣券</b><div class="m">有效期至 2027-01-31<br>限热玛吉 / 超声炮</div></div>
+    </div>
+    <div class="cp" onclick="openOv('ovCoupon')">
+      <div class="cp-amt"><b>1<small>次</small></b><span>免费</span></div>
+      <div class="cp-in"><b>补水护理体验</b><div class="m">有效期至 2026-12-31<br>需提前 1 天预约</div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="mlist">
+      <div class="mrow" onclick="openOv('ovCoupon')">
+        <span class="mi mi-a"><i class="fas fa-ticket"></i></span>
+        <span class="mt">我的卡券</span><span class="ms">6 张可用</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('电子发票将在支付后 24 小时内生成')">
+        <span class="mi mi-b"><i class="fas fa-file-invoice"></i></span>
+        <span class="mt">发票管理</span><span class="ms">3 张</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('售后申请需提供到院记录，管家将协助提交')">
+        <span class="mi mi-d"><i class="fas fa-headset"></i></span>
+        <span class="mt">退款 / 售后</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-note">订单与核销记录以门店系统为准<br>医美项目存在个体差异 · 具体以医师面诊为准</div>
+</div>
+
+<!-- ================= 我的 ================= -->
+<div class="view" data-view="mine">
+  <div class="me-hd">
+    <div class="me-av">林</div>
+    <div class="me-info">
+      <b>林晚晴 <span class="tag tag-gold" style="font-size:9.5px">钻石</span></b>
+      <div class="m">138****8001 · 会员编号 M2026001</div>
+    </div>
+    <div class="hd-btn" onclick="toast('资料编辑（演示）')"><i class="fas fa-pen" style="font-size:12px"></i></div>
+  </div>
+
+  <div class="me-stats">
+    <div><b>¥128,600</b><span>累计消费</span></div>
+    <div><b>12</b><span>到院次数</span></div>
+    <div><b>18</b><span>剩余权益</span></div>
+  </div>
+
+  <div class="sec">
+    <div class="mlist">
+      <div class="mrow" onclick="openOv('ovBook')">
+        <span class="mi mi-a"><i class="fas fa-calendar-check"></i></span>
+        <span class="mt">我的预约</span><span class="ms">1 条待确认</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="openOv('ovProjects')">
+        <span class="mi mi-a"><i class="fas fa-layer-group"></i></span>
+        <span class="mt">我的项目</span><span class="ms">3 个项目</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="openOv('ovRecovery')">
+        <span class="mi mi-b"><i class="fas fa-heart-pulse"></i></span>
+        <span class="mt">术后恢复记录</span><span class="ms">第 7 天</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="go('rights')">
+        <span class="mi mi-a"><i class="fas fa-gift"></i></span>
+        <span class="mt">权益使用记录</span><span class="ms">18 条</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="mlist">
+      <div class="mrow" onclick="go('rights')">
+        <span class="mi mi-c"><i class="fas fa-gem"></i></span>
+        <span class="mt">会员等级与权益</span><span class="ms">钻石</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="openOv('ovUpgrade')">
+        <span class="mi mi-c"><i class="fas fa-arrow-up-right-dots"></i></span>
+        <span class="mt">升级会员</span><span class="ms">距黑钻 1 级</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="go('orders')">
+        <span class="mi mi-a"><i class="fas fa-receipt"></i></span>
+        <span class="mt">我的订单</span><span class="ms">2 单待服务</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="mlist">
+      <div class="mrow" onclick="openOv('ovPrivacy')">
+        <span class="mi mi-d"><i class="fas fa-shield-halved"></i></span>
+        <span class="mt">隐私与授权</span><span class="ms">已授权</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('单独同意书已签署（2026-01-12）')">
+        <span class="mi mi-d"><i class="fas fa-file-signature"></i></span>
+        <span class="mt">单独同意书</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('个人信息副本将发送至绑定手机号')">
+        <span class="mi mi-d"><i class="fas fa-download"></i></span>
+        <span class="mt">个人信息导出</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="mlist">
+      <div class="mrow" onclick="go('ai')">
+        <span class="mi mi-b"><i class="fas fa-headset"></i></span>
+        <span class="mt">在线客服</span><span class="ms">AI 小美</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('400-888-6666 · 09:00-21:00')">
+        <span class="mi mi-b"><i class="fas fa-phone"></i></span>
+        <span class="mt">客服电话</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('医美会员小程序 v1.0.0')">
+        <span class="mi mi-b"><i class="fas fa-circle-info"></i></span>
+        <span class="mt">关于我们</span><span class="ms">v1.0.0</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot-note">AI 面诊 · 医美商城为二期规划，暂未开放<br>医美项目存在个体差异 · 具体以医师面诊为准<br>© 2026 医美会员 · 演示原型</div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ================= 底部导航 ================= -->
+<div class="tabbar" id="ctabbar">
+  <div class="tab active" data-tab="home" onclick="go('home')"><i class="fas fa-house"></i><span>首页</span></div>
+  <div class="tab" data-tab="rights" onclick="go('rights')"><i class="fas fa-gift"></i><span>会员权益</span></div>
+  <div class="tab ai" data-tab="ai" onclick="go('ai')">
+    <span class="orb"><i class="fas fa-wand-magic-sparkles"></i></span><span>AI小美</span>
+  </div>
+  <div class="tab" data-tab="orders" onclick="go('orders')"><i class="fas fa-receipt"></i><span>订单</span></div>
+  <div class="tab" data-tab="mine" onclick="go('mine')"><i class="fas fa-user"></i><span>我的</span></div>
+</div>
+
+<!-- ================= 二级页：在线预约 ================= -->
+<div class="ov" id="ovBook">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovBook')"><i class="fas fa-chevron-left"></i></span><b>在线预约</b></div>
+  <div class="ov-body">
+    <div class="fld"><label>预约项目</label>
+      <div class="pick-row">
+        <button class="pick on" onclick="pickOne(this)">水光补水</button>
+        <button class="pick" onclick="pickOne(this)">热玛吉 FLX</button>
+        <button class="pick" onclick="pickOne(this)">超声炮</button>
+        <button class="pick" onclick="pickOne(this)">光子嫩肤</button>
+      </div>
+    </div>
+    <div class="fld"><label>预约日期</label><input class="ipt" type="date" value="2026-12-09"></div>
+    <div class="fld"><label>预约时段</label>
+      <div class="pick-row">
+        <button class="pick" onclick="pickOne(this)">10:00-11:00</button>
+        <button class="pick on" onclick="pickOne(this)">14:30-15:30</button>
+        <button class="pick" onclick="pickOne(this)">16:00-17:00</button>
+      </div>
+    </div>
+    <div class="fld"><label>指定医师</label>
+      <select class="ipt"><option>不指定（由管家安排）</option><option>李医生 · 皮肤抗衰</option><option>张医生 · 注射</option><option>王医生 · 激光</option></select>
+    </div>
+    <div class="fld"><label>指定管家</label>
+      <select class="ipt"><option>李管家（默认）</option><option>阿宁</option><option>思琪</option></select>
+    </div>
+    <div class="fld"><label>备注诉求</label><textarea class="ipt" placeholder="如：希望安排安静时段 / 术后需冰敷"></textarea></div>
+    <button class="btn btn-dark btn-block" onclick="toast('预约已提交，管家与医师已收到通知');closeOv('ovBook')">提交预约</button>
+    <p class="tiny" style="color:var(--ink3);margin:12px 0 0;line-height:1.7;text-align:center">提交后可在「我的预约」改期或取消<br>到院前 24 小时会收到提醒</p>
+  </div>
+</div>
+
+<!-- ================= 二级页：我的项目 ================= -->
+<div class="ov" id="ovProjects">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovProjects')"><i class="fas fa-chevron-left"></i></span><b>我的项目</b></div>
+  <div class="ov-body">
+    <div class="card plist" style="margin-bottom:14px">
+      <div class="pitem">
+        <span class="pi-ico"><i class="fas fa-wand-magic-sparkles"></i></span>
+        <div class="pi-main"><b>热玛吉 FLX 面部</b>
+          <div class="pi-sub">抗衰 · 有效期至 2027-06-30 · 主诊 李医生</div>
+          <div class="pi-bar"><i style="width:66%"></i></div>
+        </div>
+        <div class="pi-right"><b>2<small style="font-size:10px">次</small></b><span>共 6 次</span></div>
+      </div>
+      <div class="pitem">
+        <span class="pi-ico" style="background:#EEF4F7;color:#5A8FA3"><i class="fas fa-droplet"></i></span>
+        <div class="pi-main"><b>水光补水</b>
+          <div class="pi-sub">皮肤 · 有效期至 2027-03-18</div>
+          <div class="pi-bar"><i style="width:66%"></i></div>
+        </div>
+        <div class="pi-right"><b>4<small style="font-size:10px">次</small></b><span>共 6 次</span></div>
+      </div>
+      <div class="pitem">
+        <span class="pi-ico" style="background:#F5F3F1;color:#A9A199"><i class="fas fa-sun"></i></span>
+        <div class="pi-main"><b>光子嫩肤</b>
+          <div class="pi-sub">激光 · 2026-11-20 已过期</div>
+          <div class="pi-bar"><i style="width:0%"></i></div>
+        </div>
+        <div class="pi-right"><b style="color:#A9A199">0<small style="font-size:10px">次</small></b><span>共 3 次</span></div>
+      </div>
+    </div>
+    <div class="card" style="padding:16px">
+      <b style="font-size:13px">核销记录</b>
+      <div class="dt-row"><span>2026-12-07 · 水光补水</span><b>核销 1 次</b></div>
+      <div class="dt-row"><span>2026-11-28 · 热玛吉 FLX</span><b>核销 1 次</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>2026-10-30 · 水光补水</span><b>核销 1 次</b></div>
+    </div>
+    <button class="btn btn-gold btn-block" style="margin-top:14px" onclick="closeOv('ovProjects');openOv('ovBook')">预约下次治疗</button>
+  </div>
+</div>
+
+<!-- ================= 二级页：术后恢复 ================= -->
+<div class="ov" id="ovRecovery">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovRecovery')"><i class="fas fa-chevron-left"></i></span><b>术后恢复</b></div>
+  <div class="ov-body">
+    <div class="card course" style="margin-bottom:14px">
+      <div class="course-hd">
+        <div><b>热玛吉 FLX 面部</b><div class="course-sub">第 4 次治疗 · 2026-12-01</div></div>
+        <span class="tag tag-ok">恢复中</span>
+      </div>
+      <div class="bar"><i style="width:47%"></i></div>
+      <div class="bar-meta"><span>术后第 7 天</span><span>恢复进度 47%</span></div>
+    </div>
+    <div class="card" style="padding:18px 16px 10px">
+      <div class="flow">
+        <div class="flow-i done"><span class="fd"></span><div class="fc"><b>术后 1 天 · 轻微泛红</b><div class="m">冷敷观察，避免高温环境与剧烈运动。</div></div><span class="ft">12-02</span></div>
+        <div class="flow-i done"><span class="fd"></span><div class="fc"><b>术后 3 天 · 泛红消退</b><div class="m">已上传对比照，护士确认恢复良好。</div></div><span class="ft">12-04</span></div>
+        <div class="flow-i now"><span class="fd"></span><div class="fc"><b>术后 7 天 · 局部轻微结痂</b><div class="m">勿自行撕脱，加强保湿与防晒。</div></div><span class="ft">今天</span></div>
+        <div class="flow-i"><span class="fd"></span><div class="fc"><b>术后 15 天 · 复诊节点</b><div class="m">建议到院复诊评估，已可预约。</div></div><span class="ft">12-16</span></div>
+        <div class="flow-i"><span class="fd"></span><div class="fc"><b>术后 30 天 · 疗程评估</b><div class="m">完成第 5 次治疗前的效果评估。</div></div><span class="ft">12-31</span></div>
+      </div>
+    </div>
+    <div class="card" style="padding:14px 15px;margin-top:14px;display:flex;gap:10px;align-items:center">
+      <span class="mi mi-d" style="width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center"><i class="fas fa-triangle-exclamation"></i></span>
+      <div style="flex:1;font-size:11.5px;color:var(--ink2);line-height:1.6">出现持续加重、明显疼痛或异常分泌物，请立即上报，医师会联系你。</div>
+      <button class="btn btn-line btn-sm" onclick="toast('异常已上报，医师将在 30 分钟内联系你')">上报</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 二级页：项目详情 ================= -->
+<div class="ov" id="ovProj">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovProj')"><i class="fas fa-chevron-left"></i></span><b>项目详情</b></div>
+  <div class="ov-body">
+    <div class="dt-hero p1" id="projHero"><span class="st">抗衰 · 会员价</span><b id="projName">热玛吉 FLX 面部</b><i class="fas fa-wand-magic-sparkles hero-ico" id="projIco"></i></div>
+    <div class="card" style="padding:4px 16px;margin-top:14px">
+      <div class="dt-row"><span>项目类别</span><b>抗衰 / 紧致提拉</b></div>
+      <div class="dt-row"><span>单次时长</span><b>约 60 分钟</b></div>
+      <div class="dt-row"><span>恢复期</span><b>1–3 天轻微泛红</b></div>
+      <div class="dt-row"><span>原价</span><b style="color:var(--ink3);text-decoration:line-through">¥9,800</b></div>
+      <div class="dt-row"><span>钻石会员价</span><b style="color:var(--gold-d)">¥8,820</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>可用权益</span><b>免费项目权益可抵扣 1 次</b></div>
+    </div>
+    <div class="card" style="padding:16px;margin-top:14px">
+      <b style="font-size:13px">项目说明</b>
+      <p id="projDesc" style="font-size:11.5px;color:var(--ink2);line-height:1.8;margin:8px 0 0">通过单极射频作用于真皮深层，刺激胶原新生，改善松弛与细纹。效果通常在 2–3 个月逐步显现，维持 12 个月左右。</p>
+    </div>
+    <div class="card" style="padding:16px;margin-top:14px;background:#FBF8F3">
+      <b style="font-size:12.5px;color:var(--gold-d)">术前须知</b>
+      <p id="projNote" style="font-size:11px;color:var(--ink2);line-height:1.8;margin:7px 0 0">近 2 周内避免暴晒与去角质；如有心脏起搏器、金属植入物、妊娠期，请提前告知医师。具体方案以面诊评估为准。</p>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-line" style="flex:1" onclick="closeOv('ovProj');go('ai')">问问小美</button>
+      <button class="btn btn-gold" style="flex:1.4" onclick="closeOv('ovProj');openOv('ovBook')">立即预约</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 二级页：升级 ================= -->
+<div class="ov" id="ovUpgrade">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovUpgrade')"><i class="fas fa-chevron-left"></i></span><b>升级会员</b></div>
+  <div class="ov-body">
+    <div class="mcard" style="margin:0">
+      <div class="mc-top"><span class="mc-brand">UPGRADE TO</span><span class="mc-lv">黑钻会员</span></div>
+      <div class="mc-name" style="font-size:19px">全项目 8 折</div>
+      <div class="mc-no">年费 ¥98,000 &nbsp;·&nbsp; 补差价 ¥68,000</div>
+      <div class="mc-stats">
+        <div><b>8<small style="font-size:11px">折</small></b><span>全项目</span></div>
+        <div><b>∞</b><span>优先通道</span></div>
+        <div><b>4</b><span>礼遇类型</span></div>
+      </div>
+    </div>
+    <div class="card" style="padding:6px 16px;margin-top:14px">
+      <div class="dt-row"><span>专家面诊</span><b>不限次</b></div>
+      <div class="dt-row"><span>高端礼遇</span><b>6 次 / 年</b></div>
+      <div class="dt-row"><span>家庭圈层服务</span><b>含 2 位家属</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>专属管家</span><b>升级为双管家</b></div>
+    </div>
+    <p class="tiny" style="color:var(--ink3);line-height:1.8;margin:14px 0">升级按年费差额补缴，原会籍剩余有效期顺延；已使用的权益次数不重复计算。具体以门店会籍顾问确认为准。</p>
+    <button class="btn btn-gold btn-block" onclick="toast('升级意向已提交，会籍顾问将与你联系');closeOv('ovUpgrade')">提交升级意向</button>
+  </div>
+</div>
+
+<!-- ================= 二级页：隐私 ================= -->
+<div class="ov" id="ovPrivacy">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovPrivacy')"><i class="fas fa-chevron-left"></i></span><b>隐私与授权</b></div>
+  <div class="ov-body">
+    <div class="card" style="padding:16px;background:#FBF8F3">
+      <b style="font-size:12.5px;color:var(--gold-d)">你的信息如何被使用</b>
+      <p style="font-size:11px;color:var(--ink2);line-height:1.8;margin:7px 0 0">健康与美学档案仅用于面诊、治疗与术后随访；未经单独同意，不用于营销触达，不向第三方提供。</p>
+    </div>
+    <div class="card" style="padding:6px 16px;margin-top:14px">
+      <div class="dt-row"><span>隐私政策同意</span><b>已同意 · 2026-01-12</b></div>
+      <div class="dt-row"><span>敏感信息单独同意</span><b>已签署 · 2026-01-12</b></div>
+      <div class="dt-row"><span>营销触达授权</span><b>已关闭</b></div>
+      <div class="dt-row"><span>档案调阅留痕</span><b>开启</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>数据保留期限</span><b>会籍终止后 3 年</b></div>
+    </div>
+    <div class="mlist" style="margin-top:14px">
+      <div class="mrow" onclick="toast('已开启档案调阅留痕')"><span class="mi mi-d"><i class="fas fa-eye"></i></span><span class="mt">谁看过我的档案</span><i class="fas fa-chevron-right ar"></i></div>
+      <div class="mrow" onclick="toast('营销触达已关闭')"><span class="mi mi-d"><i class="fas fa-bell-slash"></i></span><span class="mt">关闭营销推送</span><i class="fas fa-chevron-right ar"></i></div>
+      <div class="mrow" onclick="toast('注销申请需到店确认身份')"><span class="mi mi-d"><i class="fas fa-user-xmark"></i></span><span class="mt">注销账号</span><i class="fas fa-chevron-right ar"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 二级页：订单详情 ================= -->
+<div class="ov" id="ovOrder">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovOrder')"><i class="fas fa-chevron-left"></i></span><b>订单详情</b></div>
+  <div class="ov-body">
+    <div class="card" style="padding:16px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="tag tag-warn">待服务</span>
+        <span class="tiny" style="color:var(--ink3)">订单号 M20261212008</span>
+      </div>
+      <b style="display:block;font-size:16px;margin-top:10px">热玛吉 FLX 面部</b>
+      <div class="tiny" style="color:var(--ink2);margin-top:6px;line-height:1.7">单次 · 全脸 · 含术后修复<br>预约 12-12 14:30 · 南山旗舰店 · 管家 小雨</div>
+    </div>
+
+    <div class="card" style="padding:16px;margin-top:14px;text-align:center">
+      <div class="tiny" style="color:var(--ink3);letter-spacing:1px">到院核销码</div>
+      <div class="barcode" style="margin-top:10px"></div>
+      <div class="bcode-no">8826 4401 2275</div>
+      <div class="tiny" style="color:var(--ink3);margin-top:10px;line-height:1.6">到店后向前台出示，由护士核销<br>核销码 30 分钟内有效，过期可刷新</div>
+    </div>
+
+    <div class="card" style="padding:6px 16px;margin-top:14px">
+      <div class="dt-row"><span>项目原价</span><b>¥9,800</b></div>
+      <div class="dt-row"><span>会员折扣（钻石 9 折）</span><b style="color:#B0554F">−¥980</b></div>
+      <div class="dt-row"><span>优惠券</span><b style="color:#B0554F">−¥0</b></div>
+      <div class="dt-row"><span>实付金额</span><b style="color:var(--gold-d);font-size:14px">¥8,820</b></div>
+      <div class="dt-row" style="border-bottom:0"><span>支付方式</span><b>微信支付</b></div>
+    </div>
+
+    <div class="mlist" style="margin-top:14px">
+      <div class="mrow" onclick="toast('改约申请已提交，管家将在 2 小时内确认')">
+        <span class="mi mi-a"><i class="fas fa-calendar-day"></i></span><span class="mt">申请改约</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('电子发票将在到院核销后生成')">
+        <span class="mi mi-b"><i class="fas fa-file-invoice"></i></span><span class="mt">申请开票</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+      <div class="mrow" onclick="toast('退款规则：项目开始前 24 小时可全额退')">
+        <span class="mi mi-d"><i class="fas fa-rotate-left"></i></span><span class="mt">申请退款</span><i class="fas fa-chevron-right ar"></i>
+      </div>
+    </div>
+
+    <button class="btn btn-gold btn-block" style="margin-top:16px" onclick="toast('已联系管家 小雨，将在 10 分钟内回复')"><i class="fas fa-headset"></i> 联系专属管家</button>
+  </div>
+</div>
+
+<!-- ================= 二级页：我的卡券 ================= -->
+<div class="ov" id="ovCoupon">
+  <div class="ov-hd"><span class="bk" onclick="closeOv('ovCoupon')"><i class="fas fa-chevron-left"></i></span><b>我的卡券</b></div>
+  <div class="ov-body">
+    <div class="pick-row" style="margin-bottom:14px">
+      <button class="pick on" onclick="pickOne(this)">可用 6</button>
+      <button class="pick" onclick="pickOne(this)">已使用 4</button>
+      <button class="pick" onclick="pickOne(this)">已过期 2</button>
+    </div>
+
+    <div class="card" style="padding:15px;display:flex;gap:12px;margin-bottom:11px">
+      <div class="cp-amt" style="border-right:1px dashed var(--line)"><b>200<small>元</small></b><span>无门槛</span></div>
+      <div class="cp-in">
+        <b>会员专属券</b>
+        <div class="m">有效期至 2027-03-31 · 全项目可用<br>不可与折扣券叠加，每单限用 1 张</div>
+        <button class="btn btn-gold btn-sm" style="margin-top:9px" onclick="toast('已选择该券，结算时自动抵扣')">去使用</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:15px;display:flex;gap:12px;margin-bottom:11px">
+      <div class="cp-amt" style="border-right:1px dashed var(--line)"><b>8.5<small>折</small></b><span>抗衰</span></div>
+      <div class="cp-in">
+        <b>面部抗衰折扣券</b>
+        <div class="m">有效期至 2027-01-31 · 限热玛吉 / 超声炮<br>单笔订单仅限 1 个项目使用</div>
+        <button class="btn btn-gold btn-sm" style="margin-top:9px" onclick="toast('已选择该券，结算时自动抵扣')">去使用</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:15px;display:flex;gap:12px;margin-bottom:11px">
+      <div class="cp-amt" style="border-right:1px dashed var(--line)"><b>1<small>次</small></b><span>免费</span></div>
+      <div class="cp-in">
+        <b>补水护理体验</b>
+        <div class="m">有效期至 2026-12-31 · 需提前 1 天预约<br>限本人使用，不可转赠</div>
+        <button class="btn btn-gold btn-sm" style="margin-top:9px" onclick="openOv('ovBook')">去预约</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:15px;display:flex;gap:12px;opacity:.55">
+      <div class="cp-amt" style="border-right:1px dashed var(--line)"><b>500<small>元</small></b><span>已过期</span></div>
+      <div class="cp-in">
+        <b>生日礼遇券</b>
+        <div class="m">有效期至 2026-11-30 · 已失效<br>生日当月可再次领取</div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:4px"><i class="fas fa-circle-info"></i>
+      <div>卡券不兑现、不找零；退款订单已抵扣的卡券按规则退回，过期券不退。</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<!-- ================= 管家移动端 ================= -->
+<div id="btlApp">
+
+  <!-- 今日工作台 -->
+  <div class="view active" data-bview="today">
+    <div class="bhd">
+      <div class="bav">李</div>
+      <div class="bt">
+        <b>李管家 <span class="tag tag-ok" style="font-size:9px">在岗</span></b>
+        <div class="m">深圳南山旗舰店 · 12-09 周三</div>
+      </div>
+      <div class="hd-btn" onclick="toast('暂无新消息')"><i class="fas fa-bell"></i><em></em></div>
+    </div>
+
+    <div class="bkpi">
+      <div class="k" onclick="btlGo('appt')"><em><i class="fas fa-chevron-right"></i></em><b>2<small>人</small></b><span>今日到院 · 已准备 1</span></div>
+      <div class="k warn" onclick="btlGo('consult')"><em><i class="fas fa-chevron-right"></i></em><b>1<small>场</small></b><span>待面诊 · 今日共 2 场</span></div>
+      <div class="k warn" onclick="openOv('ovIntent')"><em><i class="fas fa-chevron-right"></i></em><b>1<small>人</small></b><span>跟进到期 · 最久逾期 1 天</span></div>
+      <div class="k danger" onclick="btlGo('consult')"><em><i class="fas fa-chevron-right"></i></em><b>1<small>条</small></b><span>异常待处理 · 顾先生</span></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd"><h3>今日到院</h3><a onclick="btlGo('appt')">全部 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+      <div class="card" style="overflow:hidden">
+        <div class="brow" onclick="openOv('ovApptDetail')">
+          <div class="tm"><b>14:30</b><span class="ok">已准备</span></div>
+          <div class="bi"><b>林晚晴 <span class="tag tag-dark">钻石</span></b>
+            <div class="m">水光补水 · 40min · 李医生<br>预约管家 李管家 · 来源 会员转介</div></div>
+          <i class="fas fa-chevron-right ar"></i>
+        </div>
+        <div class="brow" onclick="openOv('ovApptDetail')">
+          <div class="tm"><b>16:00</b><span class="wa">准备中</span></div>
+          <div class="bi"><b>陈志远 <span class="tag tag-warn">新客</span></b>
+            <div class="m">热玛吉 FLX 面部 · 60min · 徐总监<br>预约管家 李管家 · 来源 小红书</div></div>
+          <i class="fas fa-chevron-right ar"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd"><h3>今日面诊</h3><a onclick="btlGo('consult')">排单 <i class="fas fa-chevron-right" style="font-size:8px"></i></a></div>
+      <div class="card" style="overflow:hidden">
+        <div class="brow" onclick="btlGo('consult')">
+          <div class="tm"><b>15:00</b><span class="ok">已完成</span></div>
+          <div class="bi"><b>林晚晴 <span class="tag tag-gray">第 1 位</span></b>
+            <div class="m">面诊总监 周总监 · 痛点已同步<br>结论 待跟进 · 异议 价格</div></div>
+          <i class="fas fa-chevron-right ar"></i>
+        </div>
+        <div class="brow" onclick="openOv('ovConsultForm')">
+          <div class="tm"><b>16:00</b><span class="wa">已排单</span></div>
+          <div class="bi"><b>陈志远 <span class="tag tag-gray">第 2 位</span></b>
+            <div class="m">面诊总监 徐总监 · <span style="color:#C08238">痛点未同步</span><br>面诊后请补录记录</div></div>
+          <i class="fas fa-chevron-right ar"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd"><h3>风险与提醒</h3><a onclick="toast('共 7 条，已按严重度排序')">全部 7 条</a></div>
+      <div class="card" style="overflow:hidden">
+        <div class="brisk red"><span class="rd"></span><div><b>顾先生 · 有禁忌，治疗已暂停</b><div class="m">禁忌项 光敏药物在用 · 需医师复评后恢复</div></div></div>
+        <div class="brisk red"><span class="rd"></span><div><b>顾先生 · 术后第 5 天淤青未退</b><div class="m">异常等级 中度 · 医务评估中</div></div></div>
+        <div class="brisk amber"><span class="rd"></span><div><b>沈女士 · 文书未齐</b><div class="m">缺 知情同意书签字 · 今日术前须补齐</div></div></div>
+        <div class="brisk amber"><span class="rd"></span><div><b>周女士 · 跟进逾期 1 天</b><div class="m">意向 超声炮 · 上次跟进 12-08</div></div></div>
+        <div class="brisk blue"><span class="rd"></span><div><b>陈志远 · 16:00 到院准备中</b><div class="m">微信未添加 · 术前照未采集</div></div></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd"><h3>快捷操作</h3></div>
+      <div class="bqa">
+        <a onclick="btlGo('intake')"><i class="fas fa-clipboard-user"></i>初诊病历</a>
+        <a onclick="openOv('ovConsultForm')"><i class="fas fa-comment-medical"></i>面诊记录</a>
+        <a onclick="openOv('ovFollowup')"><i class="fas fa-heart-pulse"></i>术后回访</a>
+        <a onclick="openOv('ovIntent')"><i class="fas fa-bullseye"></i>意向跟进</a>
+      </div>
+    </div>
+
+    <div class="foot-note">管家移动端 · 仅开放移动场景操作<br>档案查阅留痕，敏感信息不得对外转发</div>
+  </div>
+
+  <!-- 预约记录 -->
+  <div class="view" data-bview="appt">
+    <div class="ph-hd"><h2>预约记录</h2><p>今日 2 条 · 明日 3 条 · 待准备 1 条</p></div>
+
+    <div class="sec" style="margin-top:12px">
+      <div class="pick-row">
+        <button class="pick on" onclick="pickOne(this)">今日 2</button>
+        <button class="pick" onclick="pickOne(this)">明日 3</button>
+        <button class="pick" onclick="pickOne(this)">本周 9</button>
+        <button class="pick" onclick="pickOne(this)">待准备 1</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="card bcard">
+        <div class="bcard-hd"><span class="tag tag-gold">14:30-15:30</span><b>林晚晴</b><span class="st" style="color:#3F9C6B">已准备</span></div>
+        <div class="bcard-bd">
+          <div class="dt-row"><span>项目</span><b>水光补水 · 40min</b></div>
+          <div class="dt-row"><span>预约医师</span><b>李医生</b></div>
+          <div class="dt-row"><span>预约管家</span><b>李管家</b></div>
+          <div class="dt-row" style="border-bottom:0"><span>准备项</span><b>资料齐 · 术前照齐 · 微信已加</b></div>
+        </div>
+        <div class="bcard-ft">
+          <button class="btn btn-line btn-sm" onclick="openOv('ovApptDetail')">详情</button>
+          <button class="btn btn-gold btn-sm" onclick="btlGo('intake')">到院登记</button>
+        </div>
+      </div>
+
+      <div class="card bcard">
+        <div class="bcard-hd"><span class="tag tag-gold">16:00-17:00</span><b>陈志远</b><span class="st" style="color:#C08238">准备中</span></div>
+        <div class="bcard-bd">
+          <div class="dt-row"><span>项目</span><b>热玛吉 FLX 面部 · 60min</b></div>
+          <div class="dt-row"><span>预约医师</span><b>徐总监</b></div>
+          <div class="dt-row"><span>预约管家</span><b>李管家</b></div>
+          <div class="dt-row" style="border-bottom:0"><span>待补</span><b style="color:#C08238">微信未添加 · 术前照未采集</b></div>
+        </div>
+        <div class="bcard-ft">
+          <button class="btn btn-line btn-sm" onclick="openOv('ovApptDetail')">详情</button>
+          <button class="btn btn-gold btn-sm" onclick="openOv('ovIntakeForm')">到院登记</button>
+        </div>
+      </div>
+
+      <div class="card bcard">
+        <div class="bcard-hd"><span class="tag tag-gray">明日 10:00</span><b>周敏</b><span class="st" style="color:#8C847C">待确认</span></div>
+        <div class="bcard-bd">
+          <div class="dt-row"><span>项目</span><b>超声炮 · 全脸 · 50min</b></div>
+          <div class="dt-row"><span>预约医师</span><b>周总监</b></div>
+          <div class="dt-row" style="border-bottom:0"><span>客户状态</span><b>意向跟进中 · 12-08 已回访</b></div>
+        </div>
+        <div class="bcard-ft">
+          <button class="btn btn-line btn-sm" onclick="toast('已发送确认提醒')">发提醒</button>
+          <button class="btn btn-line btn-sm" onclick="toast('已发起改约申请')">改约</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot-note">预约记录与 PC 后台同一数据源<br>到院后自动流转至初诊病历与面诊</div>
+  </div>
+
+  <!-- 初诊病历（门诊病历记录 · 初诊） -->
+  <div class="view" data-bview="intake">
+    <div class="ph-hd"><h2>初诊病历</h2><p>今日待登记 1 人 · 已登记 1 人</p></div>
+
+    <div class="sec" style="margin-top:12px">
+      <div class="note"><i class="fas fa-shield-heart"></i>
+        <div>按门诊病历（初诊）逐项登记：主诉、现病史、既往史、个人史、专科检查与诊断方案。既往史与过敏史涉及医疗安全，须当面与客户核对。</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd"><h3>待登记</h3><a>1 人</a></div>
+      <div class="card" style="overflow:hidden">
+        <div class="brow" onclick="openOv('ovIntakeForm')">
+          <div class="tm"><b>16:00</b><span class="wa">待登记</span></div>
+          <div class="bi"><b>陈志远 <span class="tag tag-warn">新客</span></b>
+            <div class="m">热玛吉 FLX 面部 · 预约医师 徐总监<br>来源 小红书 · 138****6621</div></div>
+          <i class="fas fa-chevron-right ar"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-hd"><h3>已登记</h3><a>1 人</a></div>
+      <div class="card" id="intakeDone" style="overflow:hidden">
+        <div class="brow" onclick="toast('已打开门诊病历（初诊）')">
+          <div class="tm"><b>14:35</b><span class="ok">已登记</span></div>
+          <div class="bi"><b>林晚晴 <span class="tag tag-ok">初诊</span></b>
+            <div class="m">主诉 面部松弛、下颌缘模糊<br>诊断 面部皮肤松弛 · 医师 陈医师</div></div>
+          <i class="fas fa-chevron-right ar"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot-note">提交后生成门诊病历（初诊）<br>同步至会员全景档案 · 全流程留痕</div>
+  </div>
+
+  <!-- 面诊排单与记录 -->
+  <div class="view" data-bview="consult">
+    <div class="ph-hd"><h2>面诊排单与记录</h2><p>今日 2 场 · 已完成 1 场 · 待记录 1 场</p></div>
+
+    <div class="sec" style="margin-top:12px">
+      <div class="pick-row">
+        <button class="pick on" onclick="pickOne(this)">今日 2</button>
+        <button class="pick" onclick="pickOne(this)">待记录 1</button>
+        <button class="pick" onclick="pickOne(this)">本周 6</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="card bcard">
+        <div class="bcard-hd"><span class="tag tag-gold">15:00</span><b>林晚晴</b><span class="st" style="color:#3F9C6B">已完成</span></div>
+        <div class="bcard-bd">
+          <div class="dt-row"><span>面诊总监</span><b>周总监 · 第 1 位</b></div>
+          <div class="dt-row"><span>核心诉求</span><b>面部松弛 / 下颌缘轮廓</b></div>
+          <div class="dt-row"><span>在意点</span><b>恢复期、是否影响上班</b></div>
+          <div class="dt-row" style="border-bottom:0"><span>结论</span><b>待跟进 · 异议 价格</b></div>
+        </div>
+        <div class="bcard-ft">
+          <button class="btn btn-line btn-sm" onclick="toast('已打开面诊记录详情')">查看记录</button>
+        </div>
+      </div>
+
+      <div class="card bcard">
+        <div class="bcard-hd"><span class="tag tag-gold">16:00</span><b>陈志远</b><span class="st" style="color:#C08238">待记录</span></div>
+        <div class="bcard-bd">
+          <div class="dt-row"><span>面诊总监</span><b>徐总监 · 第 2 位</b></div>
+          <div class="dt-row"><span>核心诉求</span><b>面部紧致 / 抗初老</b></div>
+          <div class="dt-row"><span>痛点同步</span><b style="color:#C08238">未同步</b></div>
+          <div class="dt-row" style="border-bottom:0"><span>面诊状态</span><b>已排单 · 待叫号</b></div>
+        </div>
+        <div class="bcard-ft">
+          <button class="btn btn-gold btn-sm" onclick="openOv('ovConsultForm')">填写记录</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:2px"><i class="fas fa-circle-info"></i>
+      <div>面诊记录仅作内部跟进依据，不得向客户承诺疗效；涉及方案的表述以医师面诊结论为准。</div>
+    </div>
+  </div>
+
+  <!-- 我的 -->
+  <div class="view" data-bview="bme">
+    <div class="me-hd">
+      <div class="me-av">李</div>
+      <div class="me-info">
+        <b>李管家 <span class="tag tag-gold" style="font-size:9.5px">管家</span></b>
+        <div class="m">深圳南山旗舰店 · 工号 BT0126</div>
+      </div>
+    </div>
+
+    <div class="bstat">
+      <div><b>6</b><span>今日完成</span></div>
+      <div><b>18</b><span>本月接待</span></div>
+      <div><b>4</b><span>待办事项</span></div>
+    </div>
+
+    <div class="sec">
+      <div class="mlist">
+        <div class="mrow" onclick="toast('本周排班 09:00-18:00，周四休')"><span class="mi mi-a"><i class="fas fa-calendar-days"></i></span><span class="mt">我的排班</span><span class="ms">本周 6 天</span><i class="fas fa-chevron-right ar"></i></div>
+        <div class="mrow" onclick="toast('暂无新通知')"><span class="mi mi-b"><i class="fas fa-bullhorn"></i></span><span class="mt">消息通知</span><span class="ms">2 条未读</span><i class="fas fa-chevron-right ar"></i></div>
+        <div class="mrow" onclick="toast('健康档案查阅将记录操作人、时间与用途')"><span class="mi mi-c"><i class="fas fa-shield-halved"></i></span><span class="mt">数据权限与留痕</span><i class="fas fa-chevron-right ar"></i></div>
+        <div class="mrow" onclick="toast('管家移动端 v1.0')"><span class="mi mi-d"><i class="fas fa-circle-info"></i></span><span class="mt">关于管家端</span><span class="ms">v1.0</span><i class="fas fa-chevron-right ar"></i></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <button class="btn btn-line btn-block" style="height:46px" onclick="logoutBtl()">退出管家登录</button>
+    </div>
+
+    <div class="foot-note">管家端仅开放移动场景操作<br>会员等级、权限、财务等配置请在 PC 后台处理</div>
+  </div>
+
+  <div class="btabbar">
+    <div class="btab active" data-btab="today" onclick="btlGo('today')"><i class="fas fa-house-chimney-user"></i><span>今日</span></div>
+    <div class="btab" data-btab="appt" onclick="btlGo('appt')"><i class="fas fa-calendar-check"></i><span>预约</span></div>
+    <div class="btab" data-btab="intake" onclick="btlGo('intake')"><i class="fas fa-clipboard-user"></i><span>接待</span></div>
+    <div class="btab" data-btab="consult" onclick="btlGo('consult')"><i class="fas fa-comment-medical"></i><span>面诊</span></div>
+    <div class="btab" data-btab="bme" onclick="btlGo('bme')"><i class="fas fa-user"></i><span>我的</span></div>
+  </div>
+
+  <!-- 预约详情 -->
+  <div class="ov" id="ovApptDetail">
+    <div class="ov-hd"><span class="bk" onclick="closeOv('ovApptDetail')"><i class="fas fa-chevron-left"></i></span><b>预约详情</b></div>
+    <div class="ov-body">
+      <div class="card" style="padding:16px">
+        <div style="display:flex;align-items:center;gap:11px">
+          <div class="avatar">林</div>
+          <div style="flex:1;min-width:0">
+            <b style="font-size:15px">林晚晴</b>
+            <div class="tiny muted" style="margin-top:4px">钻石会员 · NO. M2026001 · 138****8001</div>
+          </div>
+          <span class="tag tag-ok">已准备</span>
+        </div>
+      </div>
+
+      <div class="card" style="padding:6px 15px;margin-top:11px">
+        <div class="dt-row"><span>到院时间</span><b>12-09 14:30-15:30</b></div>
+        <div class="dt-row"><span>预约项目</span><b>水光补水 · 40min</b></div>
+        <div class="dt-row"><span>预约医师</span><b>李医生</b></div>
+        <div class="dt-row"><span>预约管家</span><b>李管家</b></div>
+        <div class="dt-row"><span>客户来源</span><b>会员转介</b></div>
+        <div class="dt-row" style="border-bottom:0"><span>预估客单</span><b>¥1,152</b></div>
+      </div>
+
+      <div class="sec" style="margin:14px 0 0">
+        <div class="sec-hd"><h3>到院准备</h3><a>4 / 4 完成</a></div>
+        <div class="card" style="padding:6px 15px">
+          <div class="dt-row"><span>资料与档案</span><b style="color:#3F9C6B">已完成</b></div>
+          <div class="dt-row"><span>术前照采集</span><b style="color:#3F9C6B">已完成</b></div>
+          <div class="dt-row"><span>微信触达</span><b style="color:#3F9C6B">已添加</b></div>
+          <div class="dt-row" style="border-bottom:0"><span>到院提醒</span><b style="color:#3F9C6B">已发送</b></div>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:12px"><i class="fas fa-circle-info"></i>
+        <div>健康与美学档案涉及敏感信息，仅授权管家与医师可查阅，每次查看均记录操作人、时间与用途。</div>
+      </div>
+
+      <div style="display:flex;gap:9px;margin-top:14px">
+        <button class="btn btn-line" style="flex:1;height:44px" onclick="toast('已发起改约申请')">改约</button>
+        <button class="btn btn-gold" style="flex:1;height:44px" onclick="closeOv('ovApptDetail');btlGo('intake')">到院登记</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 初诊登记表单：美容皮肤科病历 · 门诊病历记录（初诊） -->
+  <div class="ov" id="ovIntakeForm">
+    <div class="ov-hd"><span class="bk" onclick="closeOv('ovIntakeForm')"><i class="fas fa-chevron-left"></i></span><b>门诊病历（初诊）</b></div>
+
+    <div class="ikbar" id="ikBar">
+      <div class="iks on"><i>1</i><span>基本信息</span></div>
+      <div class="iks"><i>2</i><span>主诉既往史</span></div>
+      <div class="iks"><i>3</i><span>个人史检查</span></div>
+      <div class="iks"><i>4</i><span>诊断与签字</span></div>
+    </div>
+
+    <div class="ov-body" id="ikBody">
+
+      <!-- 步骤 1 -->
+      <div class="ikstep on" data-step="1">
+        <div class="note" style="margin-bottom:14px"><i class="fas fa-triangle-exclamation"></i>
+          <div>按门诊病历要求逐项登记，既往史、过敏史、用药与专科检查为医疗安全必填项，请当面与客户核对。</div>
+        </div>
+        <div class="fld"><label>客户姓名 <span style="color:#C05A5A">*</span></label><input class="ipt" id="ikName" placeholder="请输入客户姓名" value="陈志远"></div>
+        <div class="fld"><label>手机号</label><input class="ipt" id="ikPhone" placeholder="请输入手机号" value="138****6621"></div>
+        <div class="ikgrid">
+          <div class="fld"><label>性别</label>
+            <select class="ipt" id="ikSex"><option>女</option><option>男</option></select></div>
+          <div class="fld"><label>年龄（岁）</label><input class="ipt" id="ikAge" type="number" placeholder="如 32"></div>
+        </div>
+        <div class="fld"><label>就诊时间</label><input class="ipt" id="ikTime" type="datetime-local"></div>
+        <div class="fld"><label>客户来源</label>
+          <select class="ipt" id="ikSrc"><option>小红书</option><option>会员转介</option><option>自然到店</option><option>老客复购</option><option>异业合作</option></select></div>
+        <div class="fld"><label>病历号</label><input class="ipt" id="ikNo" placeholder="提交后自动生成" readonly style="background:#F7F4EF;color:#8A8178"></div>
+      </div>
+
+      <!-- 步骤 2 -->
+      <div class="ikstep" data-step="2">
+        <div class="fld"><label>主诉（就诊意愿）<span style="color:#C05A5A">*</span></label>
+          <textarea class="ipt" id="ikMain" placeholder="客户本次就诊最想解决的问题，尽量用客户原话"></textarea></div>
+        <div class="fld"><label>现病史</label>
+          <textarea class="ipt" id="ikNow" placeholder="起病时间、发展过程、既往处理与效果、目前症状"></textarea></div>
+
+        <div class="iksec">既往史</div>
+        <div class="note" style="margin-bottom:12px"><i class="fas fa-circle-info"></i>
+          <div>逐项与客户确认，无则点右侧「无」；有则填写具体病名、时间或用药。有异常项须在治疗前由医师复核。</div></div>
+        <div class="hxrow"><span>外伤及手术史</span><input class="ipt" id="ikH1" value="无" placeholder="无 / 具体说明"><b class="nx" onclick="var e=document.getElementById('ikH1');e.value='无'">无</b></div><div class="hxrow"><span>高血压病史</span><input class="ipt" id="ikH2" value="无" placeholder="无 / 具体说明"><b class="nx" onclick="var e=document.getElementById('ikH2');e.value='无'">无</b></div><div class="hxrow"><span>糖尿病史</span><input class="ipt" id="ikH3" value="无" placeholder="无 / 具体说明"><b class="nx" onclick="var e=document.getElementById('ikH3');e.value='无'">无</b></div><div class="hxrow"><span>心脏病史</span><input class="ipt" id="ikH4" value="无" placeholder="无 / 具体说明"><b class="nx" onclick="var e=document.getElementById('ikH4');e.value='无'">无</b></div><div class="hxrow"><span>肺病史</span><input class="ipt" id="ikH5" value="无" placeholder="无 / 具体说明"><b class="nx" onclick="var e=document.getElementById('ikH5');e.value='无'">无</b></div><div class="hxrow"><span>肝病史</span><input class="ipt" id="ikH6" value="无" placeholder="无 / 具体说明"><b class="nx" onclick="var e=document.getElementById('ikH6');e.value='无'">无</b></div><div class="hxrow"><span>肾病史</span><input class="ipt" id="ikH7" value="无" placeholder="无 / 具体说明"><b class="nx" onclick="var e=document.getElementById('ikH7');e.value='无'">无</b></div>
+        <div class="fld"><label>药物、食物过敏史 <span style="color:#C05A5A">*</span></label>
+          <input class="ipt" id="ikAllergy" placeholder="请填写，无则填「无」；有则注明药物或食物名称"></div>
+        <div class="fld"><label>既往与本次就诊相关医疗美容史</label>
+          <input class="ipt" id="ikBeauty" placeholder="无 / 项目、时间、次数、效果"></div>
+        <div class="fld"><label>瘢痕体质</label>
+          <div class="pick-row">
+            <button class="pick on" onclick="pickOne(this)">否</button>
+            <button class="pick" onclick="pickOne(this)">是</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步骤 3 -->
+      <div class="ikstep" data-step="3">
+        <div class="fld"><label>个人史</label>
+          <textarea class="ipt" id="ikPersonal" placeholder="吸烟、饮酒、作息、职业暴露等"></textarea></div>
+        <div class="fld"><label>目前服用药物</label><input class="ipt" id="ikDrug" placeholder="无 / 药名、剂量、频次"></div>
+        <div class="ikgrid">
+          <div class="fld"><label>是否备孕</label>
+            <select class="ipt" id="ikPreg"><option>不适用</option><option>否</option><option>是</option><option>已绝经</option></select></div>
+          <div class="fld"><label>婚育史</label><input class="ipt" id="ikMarry" placeholder="如 已婚已育 1 孩"></div>
+        </div>
+        <div class="fld"><label>月经史</label><input class="ipt" id="ikPeriod" placeholder="如 规律 / 已绝经"></div>
+
+        <div class="iksec">专科检查</div>
+        <div class="ikgrid">
+          <div class="fld"><label>体温（℃）</label><input class="ipt" id="ikTemp" type="number" step="0.1" placeholder="36.5"></div>
+          <div class="fld"><label>脉搏（次/分）</label><input class="ipt" id="ikPulse" type="number" placeholder="76"></div>
+          <div class="fld"><label>呼吸（次/分）</label><input class="ipt" id="ikResp" type="number" placeholder="18"></div>
+          <div class="fld"><label>血压（mmHg）</label><input class="ipt" id="ikBp" placeholder="118/76"></div>
+        </div>
+      </div>
+
+      <!-- 步骤 4 -->
+      <div class="ikstep" data-step="4">
+        <div class="fld"><label>诊断</label>
+          <textarea class="ipt" id="ikDx" placeholder="临床诊断与分型"></textarea></div>
+        <div class="fld"><label>治疗方案</label>
+          <textarea class="ipt" id="ikPlan" placeholder="项目、部位、能量/剂量、次数与间隔"></textarea></div>
+        <div class="fld"><label>注意事项（可附页）</label>
+          <textarea class="ipt" id="ikNote" placeholder="术后护理、禁忌、复诊时间"></textarea></div>
+        <div class="fld"><label>医师签字</label><input class="ipt" id="ikDoc" placeholder="主诊医师"></div>
+
+        <div class="note" style="margin:4px 0 12px"><i class="fas fa-shield-halved"></i>
+          <div>诊断与治疗方案须由执业医师确认；管家仅做登记与同步，不得向客户解释疗效或承诺结果。</div></div>
+
+        <div class="a-agree" style="margin:10px 2px 4px">
+          <span class="bx" id="ikAgree" onclick="this.classList.toggle('on')"><i class="fas fa-check"></i></span>
+          <div>客户已阅读并签署《个人信息与隐私授权书》，同意为诊疗目的采集与使用上述病历信息。</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="ikfoot">
+      <button class="btn btn-ghost" id="ikPrev" onclick="ikGo(-1)" style="display:none">上一步</button>
+      <button class="btn btn-gold" id="ikNext" onclick="ikGo(1)">下一步</button>
+      <button class="btn btn-gold" id="ikSubmit" onclick="submitIntake()" style="display:none">提交病历</button>
+    </div>
+  </div>
+
+  <!-- 面诊记录表单 -->
+  <div class="ov" id="ovConsultForm">
+    <div class="ov-hd"><span class="bk" onclick="closeOv('ovConsultForm')"><i class="fas fa-chevron-left"></i></span><b>面诊记录</b></div>
+    <div class="ov-body">
+      <div class="card" style="padding:6px 15px;margin-bottom:14px">
+        <div class="dt-row"><span>客户</span><b>陈志远 · 新客</b></div>
+        <div class="dt-row"><span>面诊总监</span><b>徐总监 · 第 2 位</b></div>
+        <div class="dt-row" style="border-bottom:0"><span>面诊时段</span><b>12-09 16:00</b></div>
+      </div>
+
+      <div class="fld"><label>客户疑问</label><textarea class="ipt" id="ckQ" placeholder="如：会不会痛、多久见效、能维持多久"></textarea></div>
+      <div class="fld"><label>在意点</label><input class="ipt" id="ckCare" placeholder="如：恢复期、是否影响上班"></div>
+      <div class="fld"><label>抗拒点 / 异议</label><input class="ipt" id="ckObj" placeholder="如：价格偏高、担心中长期效果"></div>
+      <div class="fld"><label>痛点同步</label>
+        <div class="pick-row">
+          <button class="pick on" onclick="pickOne(this)">已同步</button>
+          <button class="pick" onclick="pickOne(this)">未同步</button>
+        </div>
+      </div>
+      <div class="fld"><label>面诊结论</label>
+        <div class="pick-row">
+          <button class="pick on" onclick="pickOne(this)">成交</button>
+          <button class="pick" onclick="pickOne(this)">待跟进</button>
+          <button class="pick" onclick="pickOne(this)">暂缓</button>
+        </div>
+      </div>
+      <div class="fld"><label>下一步安排</label><textarea class="ipt" id="ckNext" placeholder="如：3 天内回访，补充案例与分期方案"></textarea></div>
+
+      <div class="note" style="margin:4px 0 14px"><i class="fas fa-circle-info"></i>
+        <div>面诊记录仅作内部跟进依据，不得向客户承诺疗效；涉及方案的表述以医师面诊结论为准。</div>
+      </div>
+
+      <button class="btn btn-gold btn-block" style="height:48px" onclick="submitConsult()">保存记录</button>
+    </div>
+  </div>
+
+  <!-- 术后回访 -->
+  <div class="ov" id="ovFollowup">
+    <div class="ov-hd"><span class="bk" onclick="closeOv('ovFollowup')"><i class="fas fa-chevron-left"></i></span><b>术后回访</b></div>
+    <div class="ov-body">
+      <div class="card" style="padding:6px 15px;margin-bottom:14px">
+        <div class="dt-row"><span>客户</span><b>顾先生 · 钻石会员</b></div>
+        <div class="dt-row"><span>治疗项目</span><b>热玛吉 FLX 面部</b></div>
+        <div class="dt-row"><span>治疗日期</span><b>12-04 · 术后第 5 天</b></div>
+        <div class="dt-row" style="border-bottom:0"><span>主治医师</span><b>徐总监</b></div>
+      </div>
+
+      <div class="fld"><label>回访方式</label>
+        <div class="pick-row">
+          <button class="pick on" onclick="pickOne(this)">电话</button>
+          <button class="pick" onclick="pickOne(this)">微信</button>
+          <button class="pick" onclick="pickOne(this)">到院</button>
+        </div>
+      </div>
+
+      <div class="fld"><label>恢复情况 <span style="color:#B0A493;font-weight:400">可多选</span></label>
+        <div class="pick-row" style="flex-wrap:wrap;overflow:visible">
+          <button class="pick on" onclick="this.classList.toggle('on')">正常恢复</button>
+          <button class="pick" onclick="this.classList.toggle('on')">轻度红肿</button>
+          <button class="pick" onclick="this.classList.toggle('on')">淤青未退</button>
+          <button class="pick" onclick="this.classList.toggle('on')">结痂脱屑</button>
+          <button class="pick" onclick="this.classList.toggle('on')">疼痛明显</button>
+        </div>
+      </div>
+
+      <div class="fld"><label>客户满意度</label>
+        <div class="pick-row">
+          <button class="pick" onclick="pickOne(this)">很满意</button>
+          <button class="pick on" onclick="pickOne(this)">满意</button>
+          <button class="pick" onclick="pickOne(this)">一般</button>
+          <button class="pick" onclick="pickOne(this)">不满意</button>
+        </div>
+      </div>
+
+      <div class="fld"><label>客户反馈 / 主诉</label>
+        <textarea class="ipt" id="fkSay" placeholder="如：面颊轻微紧绷，淤青比前几天淡了"></textarea>
+      </div>
+
+      <div class="a-agree" style="margin:2px 2px 14px">
+        <span class="bx" id="fkAbn" onclick="this.classList.toggle('on')"><i class="fas fa-check"></i></span>
+        <div>出现异常反应，需上报医务评估（勾选后自动生成异常工单，2 小时内须有医师回复）。</div>
+      </div>
+
+      <div class="fld"><label>下次复诊建议</label>
+        <select class="ipt" id="fkNext"><option>7 天后复诊（12-16）</option><option>14 天后复诊（12-23）</option><option>1 个月后复诊（01-09）</option><option>暂不安排</option></select>
+      </div>
+
+      <div class="note" style="margin:4px 0 14px"><i class="fas fa-circle-info"></i>
+        <div>回访仅记录客户主观反馈，不得对疗效作承诺或比较；异常情况一律转医务，管家不自行判断处理方案。</div>
+      </div>
+
+      <button class="btn btn-gold btn-block" style="height:48px" onclick="submitFollowup()">保存回访记录</button>
+      <div class="tiny muted" style="text-align:center;margin-top:10px">记录同步至客户全景档案与术后回访台账</div>
+    </div>
+  </div>
+
+  <!-- 意向跟进 -->
+  <div class="ov" id="ovIntent">
+    <div class="ov-hd"><span class="bk" onclick="closeOv('ovIntent')"><i class="fas fa-chevron-left"></i></span><b>意向跟进</b></div>
+    <div class="ov-body">
+      <div class="card" style="padding:6px 15px;margin-bottom:14px">
+        <div class="dt-row"><span>客户</span><b>周女士 · 意向客户</b></div>
+        <div class="dt-row"><span>意向项目</span><b>超声炮 · 全脸</b></div>
+        <div class="dt-row"><span>上次跟进</span><b style="color:#C05A5A">12-08 · 已逾期 1 天</b></div>
+        <div class="dt-row" style="border-bottom:0"><span>预估客单</span><b>¥6,120</b></div>
+      </div>
+
+      <div class="fld"><label>跟进方式</label>
+        <div class="pick-row">
+          <button class="pick on" onclick="pickOne(this)">电话</button>
+          <button class="pick" onclick="pickOne(this)">微信</button>
+          <button class="pick" onclick="pickOne(this)">到院面谈</button>
+        </div>
+      </div>
+
+      <div class="fld"><label>沟通结果</label>
+        <div class="pick-row" style="flex-wrap:wrap;overflow:visible">
+          <button class="pick on" onclick="pickOne(this)">有意向</button>
+          <button class="pick" onclick="pickOne(this)">需再考虑</button>
+          <button class="pick" onclick="pickOne(this)">已成交</button>
+          <button class="pick" onclick="pickOne(this)">已放弃</button>
+        </div>
+      </div>
+
+      <div class="fld"><label>客户顾虑</label>
+        <textarea class="ipt" id="itObj" placeholder="如：担心恢复期影响上班、想再对比一家"></textarea>
+      </div>
+
+      <div class="fld"><label>本次沟通要点</label>
+        <textarea class="ipt" id="itSay" placeholder="如：已发送真实案例与分期方案，客户愿本周到院复诊"></textarea>
+      </div>
+
+      <div class="fld"><label>下次跟进</label>
+        <select class="ipt" id="itNext"><option>明天（12-10）</option><option>3 天后（12-12）</option><option>1 周后（12-16）</option><option>客户主动联系</option></select>
+      </div>
+
+      <div class="note" style="margin:4px 0 14px"><i class="fas fa-circle-info"></i>
+        <div>跟进记录仅作内部依据；不得使用绝对化用语或承诺疗效，涉及方案与价格以医师面诊及正式报价为准。</div>
+      </div>
+
+      <button class="btn btn-gold btn-block" style="height:48px" onclick="submitIntent()">保存跟进记录</button>
+      <div class="tiny muted" style="text-align:center;margin-top:10px">保存后自动顺延下次跟进时间，逾期将进入风险提醒</div>
+    </div>
+  </div>
+</div>
+
+</div></div><!-- /phone -->
+
+<script>
+(function(){
+  var cur='home';
+  window.go=function(v){
+    cur=v;
+    document.querySelectorAll('.view').forEach(function(el){
+      el.classList.toggle('active',el.dataset.view===v);
+    });
+    document.querySelectorAll('.tab').forEach(function(t){
+      t.classList.toggle('active',t.dataset.tab===v);
+    });
+    var sc=document.querySelector('.view[data-view="'+v+'"]');
+    if(sc)sc.scrollTop=0;
+    if(v==='ai')setTimeout(scrollChat,30);
+  };
+
+  window.openOv=function(id){
+    var el=document.getElementById(id);
+    if(!el)return;
+    el.classList.add('show');
+    if(id==='ovIntakeForm'&&window.ikInit)ikInit();
+    ['app','btlApp'].forEach(function(k){
+      var a=document.getElementById(k);
+      if(a)a.classList.add('ov-open');
+    });
+  };
+  window.closeOv=function(id){
+    var el=document.getElementById(id);
+    if(el)el.classList.remove('show');
+    setTimeout(function(){
+      if(document.querySelector('.ov.show'))return;
+      ['app','btlApp'].forEach(function(k){
+        var a=document.getElementById(k);
+        if(a)a.classList.remove('ov-open');
+      });
+    },320);
+  };
+
+  var PROJ={
+    '热玛吉 FLX 面部':{cls:'p1',st:'抗衰 · 会员价',ico:'fa-wand-magic-sparkles',cat:'抗衰 / 紧致提拉',dur:'约 60 分钟',rec:'1–3 天轻微泛红',old:'¥9,800',now:'¥8,820',
+      desc:'通过单极射频作用于真皮深层，刺激胶原新生，改善松弛与细纹。效果通常在 2–3 个月逐步显现，维持 12 个月左右。',
+      note:'近 2 周内避免暴晒与去角质；如有心脏起搏器、金属植入物、妊娠期，请提前告知医师。具体方案以面诊评估为准。'},
+    '水光补水':{cls:'p2',st:'皮肤 · 会员价',ico:'fa-droplet',cat:'皮肤管理 / 深层补水',dur:'约 40 分钟',rec:'1–2 天针孔消退',old:'¥1,280',now:'¥1,152',
+      desc:'将玻尿酸等保湿成分注入真皮层，改善干燥、暗沉与细纹。单次效果约维持 1–3 个月，建议按疗程叠加。',
+      note:'治疗前 3 天停用酸类与去角质产品；过敏期、治疗区有炎症或破损时请改期。具体方案以面诊评估为准。'},
+    '超声炮 · 全脸':{cls:'p3',st:'紧致 · 新品',ico:'fa-water',cat:'紧致提升 / 轮廓',dur:'约 50 分钟',rec:'2–3 天轻微酸胀',old:'¥6,800',now:'¥6,120',
+      desc:'聚焦超声作用于 SMAS 筋膜层，收紧松弛组织、改善下颌缘轮廓。效果在 1–3 个月逐步显现，维持约 12 个月。',
+      note:'面部有开放性伤口、严重痤疮或妊娠期不建议进行；术后 1 周避免高温与面部按摩。具体方案以面诊评估为准。'},
+    '光子嫩肤':{cls:'p4',st:'焕亮 · 会员价',ico:'fa-sun',cat:'激光 / 提亮肤色',dur:'约 30 分钟',rec:'1–2 天泛红',old:'¥980',now:'¥882',
+      desc:'强脉冲光改善色沉、泛红与毛孔粗大，提亮整体肤色。通常需 3–5 次为一个疗程，每次间隔 3–4 周。',
+      note:'治疗前 2 周避免暴晒；近期服用光敏药物、妊娠期请提前告知。术后严格防晒与保湿。具体方案以面诊评估为准。'}
+  };
+
+  window.openProj=function(name){
+    var d=PROJ[name]||PROJ['热玛吉 FLX 面部'];
+    var hero=document.getElementById('projHero');
+    hero.className='dt-hero '+d.cls;
+    hero.querySelector('.st').textContent=d.st;
+    document.getElementById('projName').textContent=name;
+    var ico=document.getElementById('projIco');
+    if(ico)ico.className='fas '+d.ico+' hero-ico';
+    var rows=document.querySelectorAll('#ovProj .dt-row');
+    if(rows.length>=6){
+      rows[0].querySelector('b').textContent=d.cat;
+      rows[1].querySelector('b').textContent=d.dur;
+      rows[2].querySelector('b').textContent=d.rec;
+      rows[3].querySelector('b').textContent=d.old;
+      rows[4].querySelector('b').textContent=d.now;
+    }
+    var ds=document.getElementById('projDesc'),nt=document.getElementById('projNote');
+    if(ds)ds.textContent=d.desc;
+    if(nt)nt.textContent=d.note;
+    openOv('ovProj');
+  };
+
+  window.pickOne=function(btn){
+    var row=btn.parentNode;
+    row.querySelectorAll('.pick').forEach(function(b){b.classList.remove('on')});
+    btn.classList.add('on');
+  };
+
+  var tmr;
+  window.toast=function(msg){
+    var t=document.getElementById('toast');
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(tmr);
+    tmr=setTimeout(function(){t.classList.remove('show')},2200);
+  };
+
+  function scrollChat(){
+    var s=document.getElementById('chatScroll');
+    if(s)s.scrollTop=s.scrollHeight;
+  }
+  window.scrollChat=scrollChat;
+
+  var replies=[
+    {k:['水光','适合'],t:'水光补水适合皮肤干燥、暗沉、细纹明显的人群。以下情况需要先告知医师：正处于过敏期、治疗区有炎症或破损、妊娠期。<br>你的档案里记录为干性敏感肌，建议先做一次面诊评估再安排。'},
+    {k:['红肿','正常'],t:'术后 1–3 天轻微泛红、紧绷属于常见反应，通常 1–2 周自然消退。<br>如果出现持续加重、明显疼痛、发热或异常分泌物，请立即在「术后恢复」里上报，医师会联系你。'},
+    {k:['改约','改期','时间'],t:'可以的。你在「我的预约」里打开 12-09 14:30 的水光补水，点「改期」就能选新时段；距到院 24 小时内改期需管家确认。<br>要我帮你直接转给李管家吗？'},
+    {k:['权益','几次','剩余'],t:'你当前是钻石会员：年度免费项目还剩 2 次、高端礼遇还剩 3 次、剩余项目次数共 18 次。<br>明细可以在「会员权益」里查看，每笔核销都有留痕。'},
+    {k:['价格','多少钱','贵'],t:'钻石会员享全项目 9 折，具体价格以项目页会员价为准；部分项目可用免费项目权益抵扣 1 次。<br>报价与方案建议到店面诊后确认，我不做疗效与价格的承诺。'},
+    {k:['人工','客服','管家'],t:'已为你转接人工：李管家在线时间 09:00–21:00，通常 3 分钟内回复；非工作时间可拨打 400-888-6666。'}
+  ];
+  function replyOf(q){
+    for(var i=0;i<replies.length;i++){
+      for(var j=0;j<replies[i].k.length;j++){
+        if(q.indexOf(replies[i].k[j])>=0)return replies[i].t;
+      }
+    }
+    return '这个问题涉及具体方案与个体差异，我先帮你记下来并转给医师确认。<br>通用层面：项目效果与恢复期因人而异，建议以面诊评估为准。你也可以直接点右上角「转人工」联系李管家。';
+  }
+
+  window.ask=function(text){
+    text=(text||'').trim();
+    if(!text)return;
+    var box=document.getElementById('chatScroll');
+    var now=new Date();
+    var hh=('0'+now.getHours()).slice(-2),mm=('0'+now.getMinutes()).slice(-2);
+
+    var u=document.createElement('div');
+    u.className='msg me';
+    u.innerHTML='<div><div class="bub">'+esc(text)+'</div><div class="mtime">'+hh+':'+mm+'</div></div>';
+    box.appendChild(u);
+
+    var input=document.getElementById('chatInput');
+    if(input)input.value='';
+    scrollChat();
+
+    setTimeout(function(){
+      var a=document.createElement('div');
+      a.className='msg';
+      a.innerHTML='<div class="mav"><i class="fas fa-wand-magic-sparkles"></i></div>'+
+        '<div><div class="bub">'+replyOf(text)+'</div><div class="mtime">'+hh+':'+mm+'</div></div>';
+      box.appendChild(a);
+      var tip=document.createElement('div');
+      tip.className='ai-tip';
+      tip.textContent='AI 生成内容 · 不构成医疗诊断';
+      box.appendChild(tip);
+      scrollChat();
+    },600);
+  };
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+
+  /* ================= 登录 ================= */
+  window.switchAuth=function(which){
+    var m=document.getElementById('pMember'), b=document.getElementById('pButler');
+    if(!m||!b)return;
+    m.classList.toggle('on',which==='member');
+    b.classList.toggle('on',which==='butler');
+    var body=document.querySelector('#'+(which==='member'?'pMember':'pButler')+' .auth-body');
+    if(body)body.scrollTop=0;
+  };
+
+  var codeTmr=null;
+  window.sendCode=function(){
+    var p=(document.getElementById('lgPhone').value||'').replace(/\s/g,'');
+    if(!/^1\d{10}$/.test(p)){toast('请输入 11 位手机号');return;}
+    var b=document.getElementById('codeBtn');
+    if(b.disabled)return;
+    var n=60;
+    b.disabled=true;b.textContent=n+'s 后重发';
+    clearInterval(codeTmr);
+    codeTmr=setInterval(function(){
+      n--;
+      if(n<=0){clearInterval(codeTmr);b.disabled=false;b.textContent='获取验证码';}
+      else b.textContent=n+'s 后重发';
+    },1000);
+    toast('验证码已发送（演示码 123456）');
+  };
+
+  function phoneOK(v){return /^1\d{10}$/.test((v||'').replace(/\s/g,''));}
+
+  window.memberLogin=function(){
+    var p=document.getElementById('lgPhone').value;
+    var c=(document.getElementById('lgCode').value||'').trim();
+    if(!phoneOK(p)){toast('请输入正确的 11 位手机号');return;}
+    if(!/^\d{6}$/.test(c)){toast('请输入 6 位短信验证码');return;}
+    if(!document.getElementById('agreeBox').classList.contains('on')){
+      toast('请先阅读并同意用户协议与隐私政策');return;
+    }
+    var auth=document.getElementById('auth');
+    auth.classList.add('hide');
+    document.getElementById('app').style.display='';
+    document.getElementById('ctabbar').style.display='';
+    document.getElementById('btlApp').classList.remove('on');
+    go('home');
+    setTimeout(function(){toast('登录成功，欢迎回来');},260);
+  };
+
+  window.butlerLogin=function(){
+    var u=(document.getElementById('btUser').value||'').trim();
+    var p=(document.getElementById('btPwd').value||'').trim();
+    if(!u){toast('请输入管家账号');return;}
+    if(!p){toast('请输入登录密码');return;}
+    if(u!=='li'||p!=='123456'){toast('账号或密码不正确（演示 li / 123456）');return;}
+    document.getElementById('auth').classList.add('hide');
+    document.getElementById('app').style.display='none';
+    document.getElementById('ctabbar').style.display='none';
+    document.getElementById('btlApp').classList.add('on');
+    btlGo('today');
+    setTimeout(function(){toast('已进入管家工作台');},260);
+  };
+
+  window.logoutBtl=function(){
+    document.getElementById('btlApp').classList.remove('on');
+    document.getElementById('app').style.display='';
+    document.getElementById('ctabbar').style.display='';
+    document.getElementById('auth').classList.remove('hide');
+    switchAuth('member');
+    toast('已退出管家工作台');
+  };
+
+  /* ================= 管家移动端 ================= */
+  window.btlGo=function(v){
+    document.querySelectorAll('#btlApp .view').forEach(function(el){
+      el.classList.toggle('active',el.dataset.bview===v);
+    });
+    document.querySelectorAll('#btlApp .btab').forEach(function(t){
+      t.classList.toggle('active',t.dataset.btab===v);
+    });
+    var sc=document.querySelector('#btlApp .view[data-bview="'+v+'"]');
+    if(sc)sc.scrollTop=0;
+  };
+
+  function nowHM(){
+    var d=new Date();
+    return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  }
+
+  window.ikStep=1;
+  window.ikGo=function(d){
+    if(d>0){
+      if(ikStep===1){
+        if(!(document.getElementById('ikName').value||'').trim()){toast('请填写客户姓名');return}
+      }
+      if(ikStep===2){
+        if(!(document.getElementById('ikMain').value||'').trim()){toast('请填写主诉（就诊意愿）');return}
+        if(!(document.getElementById('ikAllergy').value||'').trim()){toast('请填写药物、食物过敏史，无则填「无」');return}
+      }
+    }
+    var n=ikStep+d;if(n<1)n=1;if(n>4)n=4;
+    ikStep=n;ikRender();
+  };
+  window.ikRender=function(){
+    var i;
+    var steps=document.querySelectorAll('#ovIntakeForm .ikstep');
+    for(i=0;i<steps.length;i++)steps[i].classList.toggle('on',Number(steps[i].dataset.step)===ikStep);
+    var bar=document.querySelectorAll('#ikBar .iks');
+    for(i=0;i<bar.length;i++){
+      bar[i].classList.toggle('on',i+1===ikStep);
+      bar[i].classList.toggle('done',i+1<ikStep);
+    }
+    document.getElementById('ikPrev').style.display=ikStep===1?'none':'';
+    document.getElementById('ikNext').style.display=ikStep===4?'none':'';
+    document.getElementById('ikSubmit').style.display=ikStep===4?'':'none';
+    var b=document.getElementById('ikBody');if(b)b.scrollTop=0;
+  };
+  window.ikInit=function(){
+    ikStep=1;ikRender();
+    var t=document.getElementById('ikTime');
+    if(t&&!t.value){
+      var d=new Date(),p=function(n){return (n<10?'0':'')+n};
+      t.value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+    }
+  };
+
+  window.submitIntake=function(){
+    var v=function(id){return (document.getElementById(id).value||'').trim()};
+    var n=v('ikName');
+    if(!n){ikStep=1;ikRender();toast('请填写客户姓名');return}
+    if(!v('ikMain')){ikStep=2;ikRender();toast('请填写主诉（就诊意愿）');return}
+    if(!v('ikAllergy')){ikStep=2;ikRender();toast('请填写药物、食物过敏史，无则填「无」');return}
+    if(!document.getElementById('ikAgree').classList.contains('on')){
+      ikStep=4;ikRender();toast('请确认客户已签署隐私授权');return;
+    }
+    var src=v('ikSrc'),main=v('ikMain'),dx=v('ikDx'),doc=v('ikDoc');
+    var scarOn=document.querySelectorAll('#ovIntakeForm .ikstep[data-step="2"] .pick-row .pick.on')[0];
+    var scar=scarOn?scarOn.textContent.trim():'否';
+    var abn=[];
+    ['ikH2','ikH3','ikH4','ikH5','ikH6','ikH7'].forEach(function(id){
+      var t=v(id);if(t&&t!=='无'&&t.indexOf('无')!==0)abn.push(t);
+    });
+    if(v('ikAllergy')!=='无'&&v('ikAllergy').indexOf('无')!==0)abn.unshift('过敏：'+v('ikAllergy'));
+    if(scar==='是')abn.push('瘢痕体质');
+    var box=document.getElementById('intakeDone');
+    var row=document.createElement('div');
+    row.className='brow';
+    row.setAttribute('onclick',"toast('已打开门诊病历（初诊）')");
+    row.innerHTML='<div class="tm"><b>'+nowHM()+'</b><span class="ok">已登记</span></div>'+
+      '<div class="bi"><b>'+esc(n)+' <span class="tag tag-ok">初诊</span>'+(abn.length?' <span class="tag" style="background:#FBEAEA;color:#C05A5A">异常 '+abn.length+'</span>':'')+'</b>'+
+      '<div class="m">主诉 '+esc(main)+(dx?'<br>诊断 '+esc(dx):'')+'<br>来源 '+esc(src)+' · 医师 '+esc(doc||'待签字')+'</div></div>'+
+      '<i class="fas fa-chevron-right ar"></i>';
+    box.insertBefore(row,box.firstChild);
+    ['ikMain','ikNow','ikAllergy','ikBeauty','ikPersonal','ikDrug','ikDx','ikPlan','ikNote','ikDoc'].forEach(function(id){
+      var e=document.getElementById(id);if(e)e.value='';
+    });
+    ['ikH1','ikH2','ikH3','ikH4','ikH5','ikH6','ikH7'].forEach(function(id){
+      var e=document.getElementById(id);if(e)e.value='无';
+    });
+    var ag=document.getElementById('ikAgree');if(ag)ag.classList.remove('on');
+    closeOv('ovIntakeForm');
+    setTimeout(function(){toast('门诊病历（初诊）已提交，档案已生成');},320);
+  };
+
+  window.submitConsult=function(){
+    var q=(document.getElementById('ckQ').value||'').trim();
+    if(!q){toast('请填写客户疑问');return;}
+    var care=(document.getElementById('ckCare').value||'').trim();
+    var obj=(document.getElementById('ckObj').value||'').trim();
+    var concl='成交';
+    var picks=document.querySelectorAll('#ovConsultForm .pick-row');
+    if(picks[1]){
+      var on=picks[1].querySelector('.pick.on');
+      if(on)concl=on.textContent.trim();
+    }
+    var next=(document.getElementById('ckNext').value||'').trim();
+    if(!next){toast('请填写下一步安排');return;}
+    closeOv('ovConsultForm');
+    setTimeout(function(){
+      toast('面诊记录已保存 · 结论「'+concl+'」'+(obj?' · 异议「'+obj+'」':''));
+    },320);
+  };
+
+  window.submitFollowup=function(){
+    var say=(document.getElementById('fkSay').value||'').trim();
+    var abn=document.getElementById('fkAbn').classList.contains('on');
+    if(!say&&!abn){toast('请填写客户反馈，或勾选异常上报');return;}
+    var nxt=document.getElementById('fkNext').value;
+    closeOv('ovFollowup');
+    setTimeout(function(){
+      toast(abn?'已保存并上报医务 · 2 小时内须有医师回复':'回访记录已保存 · 下次复诊 '+nxt);
+    },320);
+  };
+
+  window.submitIntent=function(){
+    var say=(document.getElementById('itSay').value||'').trim();
+    if(!say){toast('请填写本次沟通要点');return;}
+    var nxt=document.getElementById('itNext').value;
+    closeOv('ovIntent');
+    setTimeout(function(){toast('跟进记录已保存 · 下次跟进 '+nxt);},320);
+  };
+
+  // 点击遮罩/返回键关闭二级页（ESC）
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){
+      document.querySelectorAll('.ov.show').forEach(function(o){o.classList.remove('show')});
+      setTimeout(function(){
+        if(document.querySelector('.ov.show'))return;
+        ['app','btlApp'].forEach(function(k){
+          var a=document.getElementById(k);
+          if(a)a.classList.remove('ov-open');
+        });
+      },320);
+    }
+  });
+})();
+</script>
+</body></html>
