@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>会员制医美AI智能体 · SaaS 管理运营端</title>
+<style>
+:root{--bg:#F4F6FA;--card:#fff;--primary:#165DFF;--primary-d:#0E42D2;--navy:#1D2129;--text:#1D2129;--muted:#86909C;--line:#E5E6EB;--green:#00B42A;--amber:#FF7D00;--red:#F53F3F;--blue-bg:#E8F3FF;--green-bg:#E8FFEA;--amber-bg:#FFF7E8;--red-bg:#FFECE8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+.topbar{position:fixed;top:0;left:0;right:0;height:52px;background:var(--navy);color:#fff;display:flex;align-items:center;padding:0 18px;gap:12px;z-index:40}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;letter-spacing:.2px}
+.brand-mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#4C8BFF,#165DFF);display:grid;place-items:center;font-size:13px}
+.brand-sub{font-size:11px;font-weight:400;background:rgba(255,255,255,.14);padding:3px 8px;border-radius:10px;color:#D9E6FF}
+.top-sp{flex:1}
+.top-chip{font-size:12px;color:#C9D2E3;display:flex;align-items:center;gap:6px}
+.top-chip b{color:#fff;font-weight:600}
+.top-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:6px;padding:6px 11px;font-size:12px}
+.top-btn:hover{background:rgba(255,255,255,.2)}
+.side{position:fixed;top:52px;bottom:0;left:0;width:208px;background:#fff;border-right:1px solid var(--line);padding:14px 10px;z-index:30;overflow:auto}
+.side-cap{font-size:11px;color:var(--muted);padding:8px 10px 6px;letter-spacing:.5px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:7px;color:#4E5969;display:flex;align-items:center;gap:9px;width:100%}
+.nav button:hover{background:#F2F5FA}
+.nav button.on{background:var(--blue-bg);color:var(--primary);font-weight:600}
+.nav .ico{width:17px;text-align:center;font-size:14px;opacity:.85}
+.nav .cnt{margin-left:auto;background:#F0F2F5;color:var(--muted);font-size:10px;padding:1px 6px;border-radius:9px}
+.nav button.on .cnt{background:#fff;color:var(--primary)}
+.side-foot{position:absolute;bottom:12px;left:10px;right:10px;font-size:11px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:10px}
+.main{position:fixed;top:52px;left:208px;right:0;bottom:0;overflow:auto;padding:20px 24px 40px}
+.sec{display:none;max-width:1360px;margin:0 auto}
+.sec.on{display:block}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.page-title{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+.page-sub{color:var(--muted);font-size:12px;margin-top:5px}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:#4E5969;border-radius:6px;padding:7px 12px;font-size:12px}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-d);color:#fff}
+.btn-danger{color:var(--red)}
+.btn-mini{padding:4px 8px;font-size:11px;border-radius:5px}
+.btn-txt{border:0;background:transparent;color:var(--primary);padding:4px 5px;font-size:12px}
+.btn-txt:hover{text-decoration:underline}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px 16px;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--primary)}
+.kpi.g:before{background:var(--green)}.kpi.a:before{background:var(--amber)}.kpi.r:before{background:var(--red)}
+.kpi-l{font-size:12px;color:var(--muted)}
+.kpi-v{font-size:25px;font-weight:700;margin-top:6px;line-height:1.1}
+.kpi-v em{font-size:11px;font-style:normal;color:var(--muted);font-weight:400;margin-left:3px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.card-hd{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-hd b{font-size:14px}
+.card-hd .hint{font-size:11px;color:var(--muted)}
+.card-bd{padding:14px 16px}
+.filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line);background:#FCFDFE}
+.filters input,.filters select,.form input,.form select,.form textarea{border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fff;color:var(--text);outline:none}
+.filters input:focus,.filters select:focus,.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(22,93,255,.1)}
+.filters input{width:210px}
+.f-label{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#F7F9FC;color:#4E5969;text-align:left;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #F0F2F5;vertical-align:middle;line-height:1.55}
+tbody tr:hover{background:#F8FBFF}
+tbody tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;line-height:1.5;white-space:nowrap}
+.tag.g{background:var(--green-bg);color:#009A29}
+.tag.a{background:var(--amber-bg);color:#C26B00}
+.tag.r{background:var(--red-bg);color:#D0362B}
+.tag.b{background:var(--blue-bg);color:var(--primary)}
+.tag.n{background:#F2F3F5;color:#6B7280}
+.muted{color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+.tname{font-weight:600;color:var(--text)}
+.tsub{font-size:11px;color:var(--muted);margin-top:2px}
+.bar{height:5px;background:#F0F2F5;border-radius:3px;overflow:hidden;min-width:70px;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:3px}
+.roles{display:flex;flex-wrap:wrap;gap:4px}
+.role-pill{background:#F4F6FA;border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-size:11px;color:#4E5969}
+.role-pill b{color:var(--text)}
+.sw{position:relative;width:32px;height:18px;border-radius:10px;background:#C9CDD4;display:inline-block;vertical-align:middle;transition:.18s;border:0;padding:0}
+.sw:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.16)}
+.sw.on{background:var(--primary)}
+.sw.on:after{left:16px}
+.sw-row{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.sw-row .sw-l{min-width:96px;font-size:12px}
+.plan-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.plan-card{border:1px solid var(--line);border-radius:9px;padding:14px;background:#fff}
+.plan-card.cur{border-color:var(--primary);box-shadow:0 0 0 2px rgba(22,93,255,.09)}
+.plan-card h4{margin:0 0 6px;font-size:14px}
+.plan-card .price{font-size:19px;font-weight:700;color:var(--primary)}
+.plan-card .price em{font-size:11px;font-style:normal;color:var(--muted);font-weight:400}
+.plan-card ul{margin:10px 0 0;padding-left:16px;color:#4E5969;font-size:12px;line-height:1.9}
+.empty{padding:34px;text-align:center;color:var(--muted);font-size:12px}
+.mask{position:fixed;inset:0;background:rgba(29,33,41,.42);z-index:60;opacity:0;pointer-events:none;transition:opacity .18s}
+.mask.on{opacity:1;pointer-events:auto}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%);width:min(520px,92vw);background:#fff;border-radius:12px;box-shadow:0 22px 60px rgba(0,0,0,.22);z-index:70;opacity:0;pointer-events:none;transition:.18s;max-height:88vh;display:flex;flex-direction:column}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.modal-hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.modal-hd b{font-size:15px}
+.modal-bd{padding:18px;overflow:auto}
+.modal-ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.x{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1}
+.form-row{margin-bottom:13px}
+.form-row label{display:block;font-size:12px;color:#4E5969;margin-bottom:6px}
+.form-row label i{color:var(--red);font-style:normal}
+.form-row input,.form-row select,.form-row textarea{width:100%}
+.form-row textarea{resize:vertical;min-height:64px}
+.form-tip{font-size:11px;color:var(--muted);margin-top:5px}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(520px,94vw);background:#fff;z-index:70;box-shadow:-14px 0 40px rgba(0,0,0,.14);transform:translateX(102%);transition:transform .22s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer-hd{padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer-bd{padding:18px 20px;overflow:auto;flex:1}
+.drawer-ft{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:16px}
+.info-item .k{font-size:11px;color:var(--muted)}
+.info-item .v{font-size:13px;margin-top:3px;word-break:break-all}
+.sec-title{font-size:12px;font-weight:700;color:#4E5969;margin:18px 0 9px;padding-left:8px;border-left:3px solid var(--primary)}
+.notice{background:var(--amber-bg);border:1px solid #FFE0B2;color:#8A5200;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.7;margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);background:rgba(29,33,41,.92);color:#fff;padding:9px 16px;border-radius:7px;z-index:90;font-size:12px;opacity:0;pointer-events:none;transition:.2s}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.log-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.plan-grid{grid-template-columns:repeat(2,1fr)}.side{width:178px}.main{left:178px}}
+@media(max-width:720px){.side{display:none}.main{left:0;padding:14px}.kpi-grid{grid-template-columns:repeat(2,1fr)}.plan-grid{grid-template-columns:1fr}.top-chip{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="brand-mark">S</span>会员制医美AI智能体<span class="brand-sub">SaaS 管理运营端</span></div>
+  <div class="top-sp"></div>
+  <div class="top-chip">平台超级管理员 <b>admin</b></div>
+  <button class="top-btn" onclick="goTenant(currentId())">返回租户工作台</button>
+</div>
+
+<aside class="side">
+  <div class="side-cap">平台概览</div>
+  <div class="nav">
+    <button data-nav="overview" class="on" onclick="switchNav('overview')"><span class="ico">▦</span>运营总览</button>
+  </div>
+  <div class="side-cap">租户管理</div>
+  <div class="nav">
+    <button data-nav="tenants" onclick="switchNav('tenants')"><span class="ico">▤</span>租户列表<span class="cnt" id="navTenantN">0</span></button>
+    <button data-nav="plans" onclick="switchNav('plans')"><span class="ico">◈</span>套餐与状态</button>
+    <button data-nav="users" onclick="switchNav('users')"><span class="ico">♙</span>用户与权限概览</button>
+  </div>
+  <div class="side-cap">系统</div>
+  <div class="nav">
+    <button data-nav="logs" onclick="switchNav('logs')"><span class="ico">⟳</span>操作日志<span class="cnt" id="navLogN">0</span></button>
+  </div>
+  <div class="side-foot">前端演示原型 · 数据保存在本机浏览器<br>租户内业务数据与配置按租户命名空间隔离</div>
+</aside>
+
+<main class="main">
+  <!-- 运营总览 -->
+  <section class="sec on" id="sec-overview">
+    <div class="page-head"><div><h1 class="page-title">运营总览</h1><div class="page-sub">平台级租户经营态势 · 数据实时取自本机租户台账</div></div>
+      <div class="page-actions"><button class="btn" onclick="resetDemo()">恢复演示数据</button><button class="btn btn-primary" onclick="openCreate()">+ 新建租户</button></div></div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="card"><div class="card-hd"><b>套餐分布</b><span class="hint">按租户当前套餐统计</span></div><div class="card-bd" id="planDist"></div></div>
+    <div class="card"><div class="card-hd"><b>最近操作</b><span class="hint">平台级操作全程留痕</span></div><div class="card-bd" style="padding:0" id="recentLog"></div></div>
+  </section>
+
+  <!-- 租户列表 -->
+  <section class="sec" id="sec-tenants">
+    <div class="page-head"><div><h1 class="page-title">租户列表</h1><div class="page-sub">创建、启停租户，查看租户档案与数据归属</div></div>
+      <div class="page-actions"><button class="btn btn-primary" onclick="openCreate()">+ 新建租户</button></div></div>
+    <div class="notice">默认租户 <b>医美AI智能体</b> 沿用原有存储键，历史数据完整保留；新建租户的业务数据写入独立命名空间，互相不可见。租户启停与功能开关为前端演示口径，上线须以服务端鉴权与数据隔离为准。</div>
+    <div class="card">
+      <div class="filters"><input id="q" placeholder="搜索租户名称 / 编号 / 联系人" oninput="renderTenants()">
+        <select id="fStatus" onchange="renderTenants()"><option value="">全部状态</option><option value="active">启用中</option><option value="inactive">已停用</option></select>
+        <select id="fPlan" onchange="renderTenants()"><option value="">全部套餐</option><option value="trial">试用版</option><option value="basic">基础版</option><option value="pro">专业版</option><option value="flagship">旗舰版</option></select>
+        <span class="f-label" id="tenantCount"></span></div>
+      <div style="overflow:auto"><table><thead><tr><th>租户</th><th>套餐</th><th>状态</th><th>用户 / 权限</th><th>创建时间</th><th>服务到期</th><th style="text-align:right">操作</th></tr></thead><tbody id="tenantBody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- 套餐与状态 -->
+  <section class="sec" id="sec-plans">
+    <div class="page-head"><div><h1 class="page-title">套餐与状态</h1><div class="page-sub">套餐决定默认功能开关，支持按租户单独覆盖；启停影响租户入口可用性</div></div></div>
+    <div class="card"><div class="card-hd"><b>套餐定义</b><span class="hint">演示口径，不含价格计算</span></div><div class="card-bd"><div class="plan-grid" id="planCards"></div></div></div>
+    <div class="card"><div class="card-hd"><b>租户套餐与功能开关</b><span class="hint">切换后立即写入租户配置并留痕</span></div>
+      <div style="overflow:auto"><table><thead><tr><th>租户</th><th>当前套餐</th><th>启用状态</th><th>AI 助手</th><th>合伙人</th><th>会员权益</th><th>审批中心</th><th>全流程</th></tr></thead><tbody id="planBody"></tbody></table></div></div>
+  </section>
+
+  <!-- 用户与权限 -->
+  <section class="sec" id="sec-users">
+    <div class="page-head"><div><h1 class="page-title">用户与权限概览</h1><div class="page-sub">按租户汇总账号规模与角色分布，权限模板沿用平台既有八类角色</div></div></div>
+    <div class="notice">此处为平台侧只读概览。租户内部的具体授权、管家数据范围与岗位视角，仍在租户工作台的「角色与岗位权限」中维护，配置按租户隔离。</div>
+    <div class="card"><div style="overflow:auto"><table><thead><tr><th>租户</th><th>账号总数</th><th>角色分布</th><th>权限模板</th><th>授权口径</th><th style="text-align:right">操作</th></tr></thead><tbody id="userBody"></tbody></table></div></div>
+  </section>
+
+  <!-- 操作日志 -->
+  <section class="sec" id="sec-logs">
+    <div class="page-head"><div><h1 class="page-title">操作日志</h1><div class="page-sub">平台级租户管理操作记录 · 只增不改不删</div></div>
+      <div class="page-actions"><button class="btn" onclick="exportLogs()">导出 CSV</button></div></div>
+    <div class="card"><div class="filters"><input id="lq" placeholder="搜索操作 / 租户 / 详情" oninput="renderLogs()">
+      <select id="lf" onchange="renderLogs()"><option value="">全部类型</option><option value="create">创建租户</option><option value="status">启停</option><option value="plan">套餐变更</option><option value="feature">功能开关</option><option value="config">配置修改</option></select>
+      <span class="f-label" id="logCount"></span></div>
+      <div style="overflow:auto"><table><thead><tr><th>时间</th><th>操作类型</th><th>操作对象</th><th>操作人</th><th>详情</th></tr></thead><tbody id="logBody"></tbody></table></div></div>
+  </section>
+</main>
+
+<div class="mask" id="mask" onclick="closeAll()"></div>
+
+<div class="modal" id="createModal">
+  <div class="modal-hd"><b>新建租户</b><button class="x" onclick="closeAll()">×</button></div>
+  <div class="modal-bd form">
+    <div class="form-row"><label>租户名称 <i>*</i></label><input id="fName" placeholder="例如：安华医美"></div>
+    <div class="form-row"><label>租户编号</label><input id="fId" placeholder="留空自动生成"><div class="form-tip">编号创建后不可修改，用作数据命名空间标识</div></div>
+    <div class="form-row"><label>主联系人</label><input id="fContact" placeholder="姓名 / 职务"></div>
+    <div class="form-row"><label>套餐</label><select id="fPlanNew"></select></div>
+    <div class="form-row"><label>备注</label><textarea id="fNote" placeholder="接入范围、上线时间等"></textarea></div>
+    <div class="notice" style="margin:0">新租户业务台账初始化为空，配置类数据由租户内页面按默认值建立；不会写入或影响其他租户的数据。</div>
+  </div>
+  <div class="modal-ft"><button class="btn" onclick="closeAll()">取消</button><button class="btn btn-primary" onclick="submitCreate()">创建租户</button></div>
+</div>
+
+<div class="drawer" id="detailDrawer">
+  <div class="drawer-hd"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><b style="font-size:16px" id="dName">—</b><div class="muted mono" id="dId">—</div></div><button class="x" onclick="closeAll()">×</button></div></div>
+  <div class="drawer-bd" id="dBody"></div>
+  <div class="drawer-ft"><button class="btn" onclick="closeAll()">关闭</button><button class="btn btn-primary" id="dEnter">进入该租户</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var K_T='medSaasTenants',K_L='medSaasOpsLog',K_C='medSaasTenant';
+  var PLANS={
+    trial:{name:'试用版',desc:'30 天试用，基础会员与预约',feat:{ai:1,partner:0,rights:1,approval:0,flow:1}},
+    basic:{name:'基础版',desc:'会员、预约与今日工作台',feat:{ai:1,partner:0,rights:1,approval:0,flow:1}},
+    pro:{name:'专业版',desc:'开放合伙人与审批中心',feat:{ai:1,partner:1,rights:1,approval:1,flow:1}},
+    flagship:{name:'旗舰版',desc:'全模块开放，含多角色视角',feat:{ai:1,partner:1,rights:1,approval:1,flow:1}}
+  };
+  var FEATS={ai:'AI 助手',partner:'合伙人模块',rights:'会员权益',approval:'审批中心',flow:'全流程流转'};
+  var ROLE_LABEL={SUPER_ADMIN:'超级管理员',STORE_MANAGER:'店长',BUTLER:'管家',NURSE:'护士',AFTERSALE:'售后',PARTNER:'合伙人',FINANCE:'财务'};
+  var SEED_T=[
+    {id:'t_yimei',name:'医美AI智能体（默认租户）',plan:'flagship',status:'active',contact:'刘刚 · 平台管理员',phone:'138****0001',created:'2026-09-01',expire:'2027-09-01',roles:{SUPER_ADMIN:2,STORE_MANAGER:1,BUTLER:3,NURSE:2,AFTERSALE:2,PARTNER:2,FINANCE:1},note:'当前平台整体迁入，保留全部历史数据；原有存储键继续沿用'},
+    {id:'t_anhua',name:'安华医美',plan:'pro',status:'active',contact:'张女士 · 运营总监',phone:'139****2210',created:'2026-10-12',expire:'2027-10-12',roles:{SUPER_ADMIN:1,STORE_MANAGER:1,BUTLER:2,NURSE:1,AFTERSALE:1,PARTNER:2},note:'三端口径接入，合伙人单层推荐'},
+    {id:'t_meili',name:'美丽汇医美',plan:'basic',status:'active',contact:'陈先生 · 店长',phone:'137****9087',created:'2026-11-03',expire:'2027-05-03',roles:{SUPER_ADMIN:1,BUTLER:1,NURSE:1},note:'仅启用会员与管家工作台'},
+    {id:'t_yayun',name:'雅云医美',plan:'pro',status:'inactive',contact:'王女士 · 院办',phone:'136****4412',created:'2026-08-20',expire:'2026-12-20',roles:{SUPER_ADMIN:1,STORE_MANAGER:1,BUTLER:2,NURSE:2,AFTERSALE:1,PARTNER:1},note:'服务到期未续费，租户入口已停用'},
+    {id:'t_shiguang',name:'拾光医美',plan:'trial',status:'active',contact:'李女士 · 创始合伙人',phone:'135****7736',created:'2026-12-01',expire:'2026-12-31',roles:{SUPER_ADMIN:1,BUTLER:1,PARTNER:1},note:'30 天试用中'}
+  ];
+  var SEED_L=[
+    {t:'2026-12-09 14:22',type:'create',obj:'拾光医美',by:'admin',detail:'新建试用版租户，编号 t_shiguang'},
+    {t:'2026-12-08 09:36',type:'plan',obj:'安华医美',by:'admin',detail:'套餐由 基础版 调整为 专业版'},
+    {t:'2026-12-05 17:04',type:'status',obj:'雅云医美',by:'admin',detail:'租户状态改为已停用，原因：服务到期未续费'},
+    {t:'2026-11-03 11:18',type:'create',obj:'美丽汇医美',by:'admin',detail:'新建基础版租户，编号 t_meili'}
+  ];
+  var T=[],L=[],DETAIL=null;
+  function load(){try{T=JSON.parse(localStorage.getItem(K_T)||'null')||JSON.parse(JSON.stringify(SEED_T))}catch(e){T=JSON.parse(JSON.stringify(SEED_T))}
+    try{L=JSON.parse(localStorage.getItem(K_L)||'null')||JSON.parse(JSON.stringify(SEED_L))}catch(e){L=JSON.parse(JSON.stringify(SEED_L))}}
+  function save(){try{localStorage.setItem(K_T,JSON.stringify(T));localStorage.setItem(K_L,JSON.stringify(L))}catch(e){toast('本地存储写入失败')}}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function log(type,obj,detail){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};L.unshift({t:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()),type:type,obj:obj,by:'admin',detail:detail});if(L.length>300)L.length=300}
+  function toast(s){var e=document.getElementById('toast');e.textContent=s;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2000)}
+  function users(t){var n=0;for(var k in (t.roles||{}))n+=t.roles[k]||0;return n}
+  function feat(t){var f=JSON.parse(JSON.stringify(PLANS[t.plan].feat));for(var k in (t.feat||{}))f[k]=t.feat[k]?1:0;return f}
+  function currentId(){try{return localStorage.getItem(K_C)||'t_yimei'}catch(e){return 't_yimei'}}
+  function goTenant(id){location.href='pc-admin.html?tenant='+encodeURIComponent(id||'t_yimei')}
+  function switchNav(k){Array.prototype.forEach.call(document.querySelectorAll('.nav button'),function(b){b.classList.toggle('on',b.dataset.nav===k)});
+    Array.prototype.forEach.call(document.querySelectorAll('.sec'),function(s){s.classList.toggle('on',s.id==='sec-'+k)})}
+  function closeAll(){document.getElementById('mask').classList.remove('on');document.getElementById('createModal').classList.remove('on');document.getElementById('detailDrawer').classList.remove('on')}
+  function openCreate(){var s=document.getElementById('fPlanNew');if(!s.options.length)Object.keys(PLANS).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=PLANS[k].name;s.appendChild(o)});
+    document.getElementById('fName').value='';document.getElementById('fId').value='';document.getElementById('fContact').value='';document.getElementById('fNote').value='';s.value='basic';
+    document.getElementById('mask').classList.add('on');document.getElementById('createModal').classList.add('on');setTimeout(function(){document.getElementById('fName').focus()},80)}
+  function submitCreate(){
+    var n=document.getElementById('fName').value.trim();if(!n){toast('请填写租户名称');return}
+    var id=document.getElementById('fId').value.trim()||('t_'+Date.now().toString(36));
+    if(!/^[a-zA-Z0-9_-]+$/.test(id)){toast('租户编号仅支持字母、数字、下划线和短横线');return}
+    if(T.some(function(x){return x.id===id})){toast('租户编号已存在');return}
+    var plan=document.getElementById('fPlanNew').value,d=new Date(),p=function(x){return String(x).padStart(2,'0')};
+    var t={id:id,name:n,plan:plan,status:'active',contact:document.getElementById('fContact').value.trim()||'—',phone:'—',created:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),expire:'—',roles:{SUPER_ADMIN:1},note:document.getElementById('fNote').value.trim()||'—'};
+    T.push(t);initSlot(id);log('create',n,'新建 '+PLANS[plan].name+' 租户，编号 '+id);save();closeAll();renderAll();toast('租户已创建：'+n)}
+  function initSlot(id){var keys=['medMember','medProfiles','medRightsItems','medRightsLog','medPartnerPoints','medNurseTasks','medApprovals','medAeLog'];
+    keys.forEach(function(k){try{if(localStorage.getItem('medT_'+id+'_'+k)===null)localStorage.setItem('medT_'+id+'_'+k,'[]')}catch(e){}})}
+  function toggleStatus(id){var t=T.filter(function(x){return x.id===id})[0];if(!t)return;
+    if(id==='t_yimei'&&t.status==='active'){toast('默认租户不可停用，避免影响现有工作台');return}
+    t.status=t.status==='active'?'inactive':'active';log('status',t.name,'租户状态改为'+(t.status==='active'?'启用中':'已停用'));save();renderAll();toast(t.name+' 已'+(t.status==='active'?'启用':'停用'))}
+  function setPlan(id,v){var t=T.filter(function(x){return x.id===id})[0];if(!t||t.plan===v)return;var old=PLANS[t.plan].name;t.plan=v;t.feat=null;
+    log('plan',t.name,'套餐由 '+old+' 调整为 '+PLANS[v].name);save();renderAll();toast(t.name+' 套餐已更新为 '+PLANS[v].name)}
+  function setFeat(id,f,on){var t=T.filter(function(x){return x.id===id})[0];if(!t)return;var cur=feat(t);cur[f]=on?1:0;t.feat=cur;
+    log('feature',t.name,FEATS[f]+' 已'+(on?'开启':'关闭'));save();renderAll();toast(FEATS[f]+(on?'已开启':'已关闭'))}
+  function openDetail(id){var t=T.filter(function(x){return x.id===id})[0];if(!t)return;DETAIL=id;
+    document.getElementById('dName').textContent=t.name;document.getElementById('dId').textContent=t.id;
+    var rs='';for(var k in (t.roles||{}))rs+='<span class="role-pill">'+(ROLE_LABEL[k]||k)+' <b>'+t.roles[k]+'</b></span>';
+    var fs='';for(var fk in FEATS)fs+='<div class="sw-row"><span class="sw-l">'+FEATS[fk]+'</span><button class="sw '+(feat(t)[fk]?'on':'')+'" onclick="setFeat(\''+t.id+'\',\''+fk+'\','+(feat(t)[fk]?0:1)+')"></button><span class="muted">'+(feat(t)[fk]?'已开启':'已关闭')+'</span></div>';
+    var slot=id==='t_yimei'?'原存储键（无前缀）':'medT_'+id+'_*';
+    document.getElementById('dBody').innerHTML='<div class="info-grid"><div class="info-item"><div class="k">套餐 / 状态</div><div class="v">'+PLANS[t.plan].name+' · '+(t.status==='active'?'<span class="tag g">启用中</span>':'<span class="tag r">已停用</span>')+'</div></div>'+
+      '<div class="info-item"><div class="k">账号总数</div><div class="v">'+users(t)+' 人</div></div>'+
+      '<div class="info-item"><div class="k">主联系人</div><div class="v">'+esc(t.contact)+'</div></div>'+
+      '<div class="info-item"><div class="k">联系电话</div><div class="v">'+esc(t.phone)+'</div></div>'+
+      '<div class="info-item"><div class="k">创建时间</div><div class="v">'+esc(t.created)+'</div></div>'+
+      '<div class="info-item"><div class="k">服务到期</div><div class="v">'+esc(t.expire)+'</div></div>'+
+      '<div class="info-item" style="grid-column:1/-1"><div class="k">备注</div><div class="v">'+esc(t.note)+'</div></div></div>'+
+      '<div class="sec-title">数据命名空间</div><div class="mono" style="background:#F7F9FC;padding:10px;border-radius:6px">'+slot+'</div>'+
+      '<div class="sec-title">角色分布</div><div class="roles">'+rs+'</div>'+
+      '<div class="sec-title">功能开关</div>'+fs+
+      '<div class="sec-title">权限模板口径</div><div class="muted" style="line-height:1.8">超管 39 项 · 店长 38 项 · 管家 11 项 · 护士 6 项 · 咨询师 6 项 · 合伙人 2 项 · 售后 3 项 · 财务 0 项。租户内角色配置与视角范围按本租户隔离保存。</div>';
+    document.getElementById('dEnter').onclick=function(){goTenant(t.id)};
+    document.getElementById('mask').classList.add('on');document.getElementById('detailDrawer').classList.add('on')}
+  function resetDemo(){if(!confirm('恢复演示租户与操作日志？本机新建的租户配置将被覆盖。'))return;
+    T=JSON.parse(JSON.stringify(SEED_T));L=JSON.parse(JSON.stringify(SEED_L));save();renderAll();toast('演示数据已恢复')}
+  function exportLogs(){var h='时间,操作类型,操作对象,操作人,详情\n',rows=L.map(function(r){return [r.t,({create:'创建租户',status:'启停',plan:'套餐变更',feature:'功能开关',config:'配置修改'}[r.type]||r.type),r.obj,r.by,r.detail].map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(',')});
+    var b=new Blob(['\ufeff'+h+rows.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='SaaS平台操作日志.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast('日志已导出')}
+
+  function renderKpi(){var on=T.filter(function(x){return x.status==='active'}).length,u=T.reduce(function(a,x){return a+users(x)},0),tr=T.filter(function(x){return x.plan==='trial'}).length,off=T.length-on;
+    var d=[['租户总数',T.length,''],['启用中',on,'g'],['已停用',off,'r'],['试用中',tr,'a'],['平台账号',u,'']];
+    document.getElementById('kpiGrid').innerHTML=d.map(function(x){return '<div class="kpi '+x[2]+'"><div class="kpi-l">'+x[0]+'</div><div class="kpi-v">'+x[1]+'<em>'+(x[0]==='平台账号'?'人':'个')+'</em></div></div>'}).join('')}
+  function renderDist(){document.getElementById('planDist').innerHTML=Object.keys(PLANS).map(function(k){var n=T.filter(function(x){return x.plan===k}).length,pct=T.length?Math.round(n/T.length*100):0;
+    return '<div class="sw-row"><span class="sw-l">'+PLANS[k].name+'</span><div class="bar" style="flex:1"><i style="width:'+pct+'%"></i></div><b style="width:34px;text-align:right">'+n+'</b></div>'}).join('')}
+  function renderTenants(){var q=(document.getElementById('q').value||'').trim().toLowerCase(),fs=document.getElementById('fStatus').value,fp=document.getElementById('fPlan').value;
+    var a=T.filter(function(t){return (!q||(t.name+t.id+t.contact).toLowerCase().indexOf(q)>=0)&&(!fs||t.status===fs)&&(!fp||t.plan===fp)});
+    document.getElementById('tenantCount').textContent='共 '+a.length+' 个租户';
+    document.getElementById('tenantBody').innerHTML=a.length?a.map(function(t){var n=users(t);
+      return '<tr><td><div class="tname">'+esc(t.name)+'</div><div class="tsub mono">'+esc(t.id)+' · '+esc(t.contact)+'</div></td>'+
+        '<td><span class="tag b">'+PLANS[t.plan].name+'</span></td><td>'+(t.status==='active'?'<span class="tag g">启用中</span>':'<span class="tag r">已停用</span>')+'</td>'+
+        '<td><b>'+n+'</b> 人<div class="bar" style="max-width:90px"><i style="width:'+Math.min(100,n*8)+'%"></i></div></td>'+
+        '<td class="muted">'+esc(t.created)+'</td><td class="muted">'+esc(t.expire)+'</td>'+
+        '<td style="text-align:right;white-space:nowrap"><button class="btn-txt" onclick="openDetail(\''+t.id+'\')">查看</button><button class="btn-txt" onclick="goTenant(\''+t.id+'\')">进入</button><button class="btn-txt" style="color:'+(t.status==='active'?'#F53F3F':'#00B42A')+'" onclick="toggleStatus(\''+t.id+'\')">'+(t.status==='active'?'停用':'启用')+'</button></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">无符合条件的租户</td></tr>'}
+  function renderPlans(){document.getElementById('planCards').innerHTML=Object.keys(PLANS).map(function(k){var p=PLANS[k],fs=Object.keys(FEATS).filter(function(f){return p.feat[f]}).map(function(f){return FEATS[f]});
+    return '<div class="plan-card"><h4>'+p.name+'</h4><div class="price">'+(k==='trial'?'30 天':(k==='flagship'?'全模块':(k==='pro'?'标准':'基础'))) +' <em>'+(k==='trial'?'试用':'配置')+'</em></div><div class="muted" style="font-size:11px;margin-top:4px">'+p.desc+'</div><ul>'+fs.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'}).join('');
+    document.getElementById('planBody').innerHTML=T.map(function(t){var f=feat(t);
+      return '<tr><td><div class="tname">'+esc(t.name)+'</div><div class="tsub mono">'+esc(t.id)+'</div></td>'+
+      '<td><select class="btn-mini" onchange="setPlan(\''+t.id+'\',this.value)">'+Object.keys(PLANS).map(function(k){return '<option value="'+k+'" '+(k===t.plan?'selected':'')+'>'+PLANS[k].name+'</option>'}).join('')+'</select></td>'+
+      '<td><button class="sw '+(t.status==='active'?'on':'')+'" onclick="toggleStatus(\''+t.id+'\')"></button> <span class="muted">'+(t.status==='active'?'启用':'停用')+'</span></td>'+
+      Object.keys(FEATS).map(function(k){return '<td><button class="sw '+(f[k]?'on':'')+'" onclick="setFeat(\''+t.id+'\',\''+k+'\','+(f[k]?0:1)+')"></button></td>'}).join('')+'</tr>'}).join('')}
+  function renderUsers(){document.getElementById('userBody').innerHTML=T.map(function(t){var n=users(t),rs='';
+    for(var k in (t.roles||{}))rs+='<span class="role-pill">'+(ROLE_LABEL[k]||k)+' <b>'+t.roles[k]+'</b></span>';
+    return '<tr><td><div class="tname">'+esc(t.name)+'</div><div class="tsub mono">'+esc(t.id)+'</div></td><td><b>'+n+'</b> 人</td>'+
+      '<td><div class="roles">'+rs+'</div></td><td><span class="tag n">平台八类角色</span></td><td class="muted">超管 39 项 · 财务 0 项</td>'+
+      '<td style="text-align:right"><button class="btn-txt" onclick="openDetail(\''+t.id+'\')">查看权限</button></td></tr>'}).join('')}
+  function renderLogs(){var q=(document.getElementById('lq').value||'').trim().toLowerCase(),f=document.getElementById('lf').value;
+    var a=L.filter(function(r){return (!f||r.type===f)&&(!q||(r.type+r.obj+r.detail).toLowerCase().indexOf(q)>=0)});
+    document.getElementById('logCount').textContent='共 '+a.length+' 条';
+    var color={create:'#165DFF',status:'#F53F3F',plan:'#FF7D00',feature:'#722ED1',config:'#00B42A'};
+    var label={create:'创建租户',status:'启停',plan:'套餐变更',feature:'功能开关',config:'配置修改'};
+    document.getElementById('logBody').innerHTML=a.length?a.map(function(r){return '<tr><td class="mono">'+esc(r.t)+'</td><td><span class="log-dot" style="background:'+(color[r.type]||'#86909C')+'"></span>'+(label[r.type]||r.type)+'</td><td>'+esc(r.obj)+'</td><td class="muted">'+esc(r.by)+'</td><td class="muted">'+esc(r.detail)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="empty">无符合条件的日志</td></tr>';
+    document.getElementById('recentLog').innerHTML=a.length?a.slice(0,4).map(function(r){return '<div style="padding:9px 16px;border-bottom:1px solid #F0F2F5;display:flex;gap:10px"><span class="mono muted">'+esc(r.t)+'</span><span>'+esc(r.obj)+' · '+esc(r.detail)+'</span></div>'}).join(''):'<div class="empty">暂无操作记录</div>'}
+  function renderAll(){renderKpi();renderDist();renderTenants();renderPlans();renderUsers();renderLogs();
+    document.getElementById('navTenantN').textContent=T.length;document.getElementById('navLogN').textContent=L.length}
+  window.SAAS={tenants:function(){return T},logs:function(){return L},feat:feat,goTenant:goTenant,currentId:currentId,render:renderAll};
+  // 内联 onclick 需要全局作用域，显式导出交互入口
+  window.switchNav=switchNav;window.openCreate=openCreate;window.submitCreate=submitCreate;window.closeAll=closeAll;
+  window.goTenant=goTenant;window.openDetail=openDetail;window.toggleStatus=toggleStatus;window.setPlan=setPlan;
+  window.setFeat=setFeat;window.resetDemo=resetDemo;window.exportLogs=exportLogs;
+  window.renderTenants=renderTenants;window.renderLogs=renderLogs;window.toast=toast;
+  load();renderAll();
+})();
+</script>
+</body>
+</html>

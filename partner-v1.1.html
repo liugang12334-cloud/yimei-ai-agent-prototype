@@ -1,4 +1,29 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<!-- SaaS 多租户上下文（前端原型）：默认租户沿用原存储键，其他租户按 medT_<租户ID>_ 命名空间隔离 -->
+<script>(function(){
+  var D='t_yimei',P={medSaasTenants:1,medSaasOpsLog:1,medSaasTenant:1},T=D;
+  try{var m=location.search.match(/[?&]tenant=([^&]+)/);if(m){T=decodeURIComponent(m[1]);localStorage.setItem('medSaasTenant',T)}else T=localStorage.getItem('medSaasTenant')||D}catch(e){}
+  function ns(k){return (T===D||P[k]||String(k).indexOf('med')!==0)?k:('medT_'+T+'_'+k)}
+  try{var g=localStorage.getItem.bind(localStorage),s=localStorage.setItem.bind(localStorage);
+    localStorage.getItem=function(k){return g(ns(k))};localStorage.setItem=function(k,v){return s(ns(k),v)}}catch(e){}
+  var info=null;
+  try{var a=JSON.parse(localStorage.getItem('medSaasTenants')||'[]');for(var i=0;i<a.length;i++)if(a[i].id===T){info=a[i];break}}catch(e){}
+  var B={trial:{ai:1,partner:0,rights:1,approval:0,flow:1},basic:{ai:1,partner:0,rights:1,approval:0,flow:1},pro:{ai:1,partner:1,rights:1,approval:1,flow:1},flagship:{ai:1,partner:1,rights:1,approval:1,flow:1}};
+  var f={},src=(info&&B[info.plan])||B.flagship;
+  for(var k in src)f[k]=src[k];
+  if(info&&info.feat)for(var fk in info.feat)f[fk]=info.feat[fk]?1:0;
+  window.MED_SAAS={tenant:T,isDefault:T===D,info:info,feat:f,ns:ns};
+  if(!f.ai){var st=document.createElement('style');st.textContent='.ai-card{display:none!important}';document.head.appendChild(st)}
+  document.addEventListener('DOMContentLoaded',function(){
+    if(info&&info.status==='inactive'){
+      var b=document.createElement('div');
+      b.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:9999;background:#FFF7E8;border:1px solid #FFE0B2;color:#8A5200;padding:8px 16px;border-radius:8px;font:12px/1.6 -apple-system,PingFang SC,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.1)';
+      b.textContent='当前租户「'+info.name+'」已停用，仅供查看演示数据；如需启用请到 SaaS 管理运营端处理。';
+      document.body.appendChild(b);
+    }
+  });
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>医美合伙人小程序 · 合伙人端 V1.1</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>

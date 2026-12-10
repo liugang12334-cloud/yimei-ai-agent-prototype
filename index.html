@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>会员制医美 AI 智能体 · 三端演示原型</title>
+<title>会员制医美 AI 智能体 · 四端演示原型</title>
 <style>
   :root{
     --bg:#F8F6F3; --card:#FFFFFF; --ink:#221D18; --ink2:#6B625A;
@@ -33,7 +33,7 @@
   }
   h1 em{font-style:normal;color:var(--gold-d)}
   .sub{color:var(--ink2);font-size:15px;line-height:1.75;margin:0 0 40px;max-width:640px}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
   @media(max-width:860px){.grid{grid-template-columns:1fr}}
   .card{
     display:flex;flex-direction:column;text-decoration:none;color:inherit;
@@ -71,16 +71,16 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="eyebrow"><i></i>DEMO PROTOTYPE · V1.0</div>
-  <h1>会员制医美 <em>AI 智能体</em><br>三端交互演示原型</h1>
-  <p class="sub">PC 管理后台、C 端会员小程序、合伙人小程序三端独立运行，均为单文件静态页面，无需后端即可完整浏览与操作演示。</p>
+  <div class="eyebrow"><i></i>SAAS DEMO PROTOTYPE · V1.1</div>
+  <h1>会员制医美 <em>AI 智能体</em><br>四端交互演示原型</h1>
+  <p class="sub">平台级 SaaS 运营端统一管理租户，PC 管理后台、C 端会员小程序、合伙人小程序按租户隔离运行，均为单文件静态页面，无需后端即可完整浏览与操作演示。</p>
 
   <div class="grid">
     <a class="card" href="pc-admin.html">
       <div class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
       <h2>PC 端后台</h2>
-      <p>经营总览、管家工作台、客户与会员管理、服务管理、合伙人、财务、库存、售后、系统与日志管理，共 11 组 67 项功能。</p>
-      <div class="tags"><span>账密登录</span><span>多级菜单</span><span>桌面端</span></div>
+      <p>经营总览、管家工作台、会员与权益、护士、售后、合伙人、协同留痕与系统合规，共 8 组 38 项功能；支持五种角色视角与租户切换。</p>
+      <div class="tags"><span>账密登录</span><span>角色视角</span><span>多租户</span></div>
       <div class="go">进入后台 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
     </a>
 
@@ -99,10 +99,18 @@
       <div class="tags"><span>单层推荐</span><span>积分制</span><span>合规版</span></div>
       <div class="go">打开小程序 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
     </a>
+
+    <a class="card" href="saas-admin.html">
+      <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+      <h2>SaaS 管理运营端</h2>
+      <p>平台级租户管理：租户列表、创建与启停、档案查看、套餐与功能开关、用户和权限概览、操作日志；可从租户直接跳入对应工作台。</p>
+      <div class="tags"><span>多租户隔离</span><span>套餐管理</span><span>操作留痕</span></div>
+      <div class="go">进入运营端 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    </a>
   </div>
 
   <footer>
-    <div><b>演示说明</b>　页面数据为演示样例，操作结果仅保存在浏览器本地，刷新或清空缓存后恢复初始状态。</div>
+    <div><b>演示说明</b>　页面数据为演示样例，操作结果仅保存在浏览器本地；默认租户沿用原存储键，其他租户按命名空间隔离。</div>
     <div><b>PC 端演示账号</b>　admin / 123456</div>
   </footer>
 </div>
